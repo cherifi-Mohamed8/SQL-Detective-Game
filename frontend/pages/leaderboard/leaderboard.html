@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Leaderboard — SQL Case Solver</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="leaderboard.css" />
+</head>
+<body>
+  <header class="layout-header">
+    <a class="brand-wrapper" href="../home/home.html">
+      <div class="brand-badge-icon">
+        <span class="material-symbols-outlined icon-20">terminal</span>
+      </div>
+      <div class="brand-meta">
+        <div class="brand-title-row">
+          <span class="brand-title">SQL Case Solver</span>
+          <span class="brand-version">v2.4</span>
+        </div>
+        <span class="brand-subtitle">Bureau of Relational Investigation</span>
+      </div>
+    </a>
+
+    <nav class="layout-nav" aria-label="Main">
+      <a href="../home/home.html" class="nav-link">Home</a>
+      <a href="../cases/cases.html" class="nav-link">Case Dossiers</a>
+      <a href="../leaderboard/leaderboard.html" class="nav-link active">Leaderboard</a>
+      <a href="../me/me.html" class="nav-link">Profile</a>
+      <a href="../admin/admin.html" class="nav-link" data-admin-only hidden>Admin Sandbox</a>
+    </nav>
+
+    <div class="header-telemetry">
+      <div class="pulse-pill" title="Server State Machine Connected">
+        <span class="pulse-dot"></span>
+        <span>Server Synced</span>
+      </div>
+      <a class="btn btn-primary btn-header" href="../login/login.html">Sign In</a>
+    </div>
+  </header>
+
+  <main class="page-container">
+    <section class="dossier-hero">
+      <div class="dossier-hero-tag">GLOBAL DETECTIVE LEADERBOARD // CLASSIFIED RANKINGS</div>
+      <h1 class="dossier-hero-title">High Clearance Standings</h1>
+      <p class="dossier-hero-desc">
+        Honoring investigators who have cracked complex relational cases with high query speed,
+        minimal clue reveals, and verified SQL deductions.
+      </p>
+
+      <div class="dossier-hero-stats">
+        <div class="stat-item">
+          <span class="stat-label">Ranked Investigators</span>
+          <span class="stat-value" id="stat-count">—</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-label">Top Bureau Score</span>
+          <span class="stat-value is-active" id="stat-top">—</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-label">Telemetry Status</span>
+          <span class="stat-value status-live">● Auto-Syncing (10s Jitter)</span>
+        </div>
+      </div>
+
+      <p class="mode-note" id="mode-note">Loading…</p>
+    </section>
+
+    <p id="error" class="error-banner" role="alert"></p>
+
+    <div id="podium"></div>
+
+    <div class="results-card">
+      <div class="results-header">
+        <div class="results-title">
+          <span class="material-symbols-outlined icon-16 primary-icon">military_tech</span>
+          <span>Bureau Agent Standings</span>
+        </div>
+        <div class="results-time" id="last-updated">Last Verified: —</div>
+      </div>
+
+      <div id="leaderboard" class="table-scroll-container">
+        <p class="table-empty">Compiling bureau leaderboard telemetry…</p>
+      </div>
+    </div>
+  </main>
+
+  <script type="module" src="leaderboard.js"></script>
+</body>
+</html>
