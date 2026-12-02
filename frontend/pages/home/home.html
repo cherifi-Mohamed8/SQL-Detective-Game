@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Home — SQL Case Solver</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="home.css" />
+</head>
+<body>
+  <header class="layout-header">
+    <a class="brand-wrapper" href="../home/home.html">
+      <div class="brand-badge-icon">
+        <span class="material-symbols-outlined icon-20">terminal</span>
+      </div>
+      <div class="brand-meta">
+        <div class="brand-title-row">
+          <span class="brand-title">SQL Case Solver</span>
+          <span class="brand-version">v2.4</span>
+        </div>
+        <span class="brand-subtitle">Bureau of Relational Investigation</span>
+      </div>
+    </a>
+
+    <nav class="layout-nav" aria-label="Main">
+      <a href="../home/home.html" class="nav-link active">Home</a>
+      <a href="../cases/cases.html" class="nav-link">Case Dossiers</a>
+      <a href="../leaderboard/leaderboard.html" class="nav-link">Leaderboard</a>
+      <a href="../me/me.html" class="nav-link">Profile</a>
+      <a href="../admin/admin.html" class="nav-link" data-admin-only hidden>Admin Sandbox</a>
+    </nav>
+
+    <div class="header-telemetry">
+      <div class="pulse-pill" title="Server State Machine Connected">
+        <span class="pulse-dot"></span>
+        <span>Server Synced</span>
+      </div>
+      <a class="btn btn-primary btn-header" href="../login/login.html">Sign In</a>
+    </div>
+  </header>
+
+  <main class="page-container">
+    <section class="dossier-hero" id="hero">
+      <div class="dossier-hero-tag">BUREAU OF RELATIONAL INVESTIGATION // TERMINAL BRIEFING</div>
+      <h1 class="dossier-hero-title">Every Database Hides A Confession</h1>
+      <p class="dossier-hero-desc">
+        The bureau needs investigators who can read a database like a crime scene. Open a dossier,
+        inspect the schema, and write the SQL that exposes the truth.
+      </p>
+
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="../cases/cases.html">
+          <span class="material-symbols-outlined icon-16">folder_open</span>
+          Open the Mission Board
+        </a>
+        <a class="btn btn-secondary" href="../register/register.html">
+          <span class="material-symbols-outlined icon-16">badge</span>
+          Enlist an Investigator
+        </a>
+      </div>
+
+      <div class="dossier-hero-stats">
+        <div class="stat-item">
+          <span class="stat-label">Published Dossiers</span>
+          <span class="stat-value">04</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-label">Active Investigators</span>
+          <span class="stat-value">01</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-label">Top Bureau Score</span>
+          <span class="stat-value is-active">716 PTS</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-label">Cases Solved</span>
+          <span class="stat-value is-solved">03</span>
+        </div>
+      </div>
+
+      <p class="connection" id="connection-status" data-mode="checking">
+        Checking backend connection…
+      </p>
+    </section>
+
+    <p class="section-label">Terminal Modules // Quick Access</p>
+
+    <section class="cases-grid" aria-label="Terminal modules">
+      <article class="case-card">
+        <div class="case-card-header">
+          <span class="case-file-id">MODULE 01 // ARCHIVE</span>
+          <span class="material-symbols-outlined icon-16 muted-icon">folder_open</span>
+        </div>
+        <h2 class="case-title">Case Dossiers</h2>
+        <p class="case-snippet">
+          Browse every published dossier, filter by difficulty and status, then open one.
+        </p>
+        <div class="case-card-meta">
+          <span class="case-points-chip">MISSION BOARD</span>
+          <a class="case-open-btn" href="../cases/cases.html">
+            <span>Open</span>
+            <span class="material-symbols-outlined icon-14">arrow_forward</span>
+          </a>
+        </div>
+      </article>
+
+      <article class="case-card">
+        <div class="case-card-header">
+          <span class="case-file-id">MODULE 02 // FORENSICS</span>
+          <span class="material-symbols-outlined icon-16 muted-icon">terminal</span>
+        </div>
+        <h2 class="case-title">Case Workspace</h2>
+        <p class="case-snippet">
+          SQL console, relational schema viewer, classified hints and the answer validator.
+        </p>
+        <div class="case-card-meta">
+          <span class="case-points-chip">SQL WORKBENCH</span>
+          <a class="case-open-btn" href="../case-detail/case-detail.html">
+            <span>Open</span>
+            <span class="material-symbols-outlined icon-14">arrow_forward</span>
+          </a>
+        </div>
+      </article>
+
+      <article class="case-card">
+        <div class="case-card-header">
+          <span class="case-file-id">MODULE 03 // RANKINGS</span>
+          <span class="material-symbols-outlined icon-16 muted-icon">military_tech</span>
+        </div>
+        <h2 class="case-title">Leaderboard</h2>
+        <p class="case-snippet">
+          See who is cracking cases, who holds clearance, and who is still collecting clues.
+        </p>
+        <div class="case-card-meta">
+          <span class="case-points-chip">BUREAU STANDINGS</span>
+          <a class="case-open-btn" href="../leaderboard/leaderboard.html">
+            <span>Open</span>
+            <span class="material-symbols-outlined icon-14">arrow_forward</span>
+          </a>
+        </div>
+      </article>
+
+      <article class="case-card">
+        <div class="case-card-header">
+          <span class="case-file-id">MODULE 04 // PERSONNEL</span>
+          <span class="material-symbols-outlined icon-16 muted-icon">fingerprint</span>
+        </div>
+        <h2 class="case-title">Profile</h2>
+        <p class="case-snippet">
+          Your cleared case files, active investigations and total verified score.
+        </p>
+        <div class="case-card-meta">
+          <span class="case-points-chip">INVESTIGATOR DOSSIER</span>
+          <a class="case-open-btn" href="../me/me.html">
+            <span>Open</span>
+            <span class="material-symbols-outlined icon-14">arrow_forward</span>
+          </a>
+        </div>
+      </article>
+
+      <article class="case-card" id="admin-module-card">
+        <div class="case-card-header">
+          <span class="case-file-id">MODULE 05 // RESTRICTED</span>
+          <span class="material-symbols-outlined icon-16 muted-icon">shield_person</span>
+        </div>
+        <h2 class="case-title">Admin Sandbox</h2>
+        <p class="case-snippet">
+          Forge new case dossiers, test them in the sandbox, and publish them to the field.
+        </p>
+        <div class="case-card-meta">
+          <span class="case-points-chip">SPECIAL AGENT ONLY</span>
+          <a class="case-open-btn" href="../admin/admin.html">
+            <span>Open</span>
+            <span class="material-symbols-outlined icon-14">arrow_forward</span>
+          </a>
+        </div>
+      </article>
+
+      <article class="case-card">
+        <div class="case-card-header">
+          <span class="case-file-id">MODULE 06 // ACCESS</span>
+          <span class="material-symbols-outlined icon-16 muted-icon">lock</span>
+        </div>
+        <h2 class="case-title">Login / Register</h2>
+        <p class="case-snippet">
+          Sign in to save your progress, submit answers and keep your clearance current.
+        </p>
+        <div class="case-card-meta">
+          <span class="case-points-chip">CLEARANCE CONTROL</span>
+          <a class="case-open-btn" href="../login/login.html">
+            <span>Sign In</span>
+            <span class="material-symbols-outlined icon-14">arrow_forward</span>
+          </a>
+        </div>
+      </article>
+    </section>
+
+    <section class="dossier-panel">
+      <div class="dossier-section-title">
+        <span class="material-symbols-outlined icon-16">school</span>
+        <span>How It Works</span>
+      </div>
+      <ol class="briefing-list">
+        <li>Open a case from the mission board.</li>
+        <li>Read the story, then explore the schema viewer.</li>
+        <li>Write the query in the SQL workbench.</li>
+        <li>Submit the conclusion and earn points.</li>
+        <li>Climb the bureau leaderboard.</li>
+      </ol>
+    </section>
+  </main>
+
+  <footer class="layout-footer">
+    Bureau of Relational Investigation · Workshop 4.2 · Frontend figure works with or without the backend.
+  </footer>
+
+  <script type="module" src="home.js"></script>
+</body>
+</html>
