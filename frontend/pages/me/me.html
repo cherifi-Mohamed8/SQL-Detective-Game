@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Profile — SQL Case Solver</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="me.css" />
+</head>
+<body>
+  <header class="layout-header">
+    <a class="brand-wrapper" href="../home/home.html">
+      <div class="brand-badge-icon">
+        <span class="material-symbols-outlined icon-20">terminal</span>
+      </div>
+      <div class="brand-meta">
+        <div class="brand-title-row">
+          <span class="brand-title">SQL Case Solver</span>
+          <span class="brand-version">v2.4</span>
+        </div>
+        <span class="brand-subtitle">Bureau of Relational Investigation</span>
+      </div>
+    </a>
+
+    <nav class="layout-nav" aria-label="Main">
+      <a href="../home/home.html" class="nav-link">Home</a>
+      <a href="../cases/cases.html" class="nav-link">Case Dossiers</a>
+      <a href="../leaderboard/leaderboard.html" class="nav-link">Leaderboard</a>
+      <a href="../me/me.html" class="nav-link active">Profile</a>
+      <a href="../admin/admin.html" class="nav-link" data-admin-only hidden>Admin Sandbox</a>
+    </nav>
+
+    <div class="header-telemetry">
+      <div class="pulse-pill" title="Server State Machine Connected">
+        <span class="pulse-dot"></span>
+        <span>Server Synced</span>
+      </div>
+      <a class="btn btn-primary btn-header" href="../login/login.html">Sign In</a>
+    </div>
+  </header>
+
+  <main class="page-container">
+    <section class="dossier-hero">
+      <div class="dossier-hero-tag" id="dossier-tag">
+        BUREAU OF RELATIONAL INVESTIGATION // DOSSIER #—
+      </div>
+
+      <div class="profile-identity">
+        <div class="profile-avatar">
+          <span class="material-symbols-outlined icon-32">fingerprint</span>
+        </div>
+        <div>
+          <h1 class="dossier-hero-title" id="username">Loading dossier…</h1>
+          <span class="dossier-stamp profile-clearance" id="clearance">CLEARANCE: —</span>
+        </div>
+      </div>
+
+      <div class="dossier-hero-stats">
+        <div class="stat-item">
+          <span class="stat-label">Total Verified Points</span>
+          <span class="stat-value profile-score" id="stat-score">—</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-label">Cleared Cases</span>
+          <span class="stat-value is-solved" id="stat-solved">—</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-label">Active Investigations</span>
+          <span class="stat-value is-active" id="stat-progress">—</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-label">System Account ID</span>
+          <span class="stat-value profile-id" id="stat-id">—</span>
+        </div>
+      </div>
+
+      <p class="mode-note" id="mode-note">Loading…</p>
+    </section>
+
+    <p id="profile-error" class="error-banner" role="alert"></p>
+
+    <div class="profile-grid" id="screen">
+      <div class="results-card">
+        <div class="results-header">
+          <div class="results-title">
+            <span class="material-symbols-outlined icon-16 solved-icon">verified</span>
+            <span
+              >Cleared Case Files (<span id="solved-count">0</span>)</span
+            >
+          </div>
+        </div>
+        <div class="table-scroll-container">
+          <table class="noir-table">
+            <thead>
+              <tr>
+                <th>Dossier</th>
+                <th>Tier</th>
+                <th style="text-align: right;">Score</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="solved-body">
+              <tr>
+                <td colspan="4" class="table-empty">Loading cleared case files…</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="results-card">
+        <div class="results-header">
+          <div class="results-title">
+            <span class="material-symbols-outlined icon-16 progress-icon">hourglass_top</span>
+            <span
+              >Active Investigations (<span id="progress-count">0</span>)</span
+            >
+          </div>
+        </div>
+        <div class="table-scroll-container">
+          <table class="noir-table">
+            <thead>
+              <tr>
+                <th>Dossier</th>
+                <th>Tier</th>
+                <th>Status</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="progress-body">
+              <tr>
+                <td colspan="4" class="table-empty">Reading active investigations…</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script type="module" src="me.js"></script>
+</body>
+</html>
