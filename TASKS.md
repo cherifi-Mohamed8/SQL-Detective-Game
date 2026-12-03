@@ -71,9 +71,9 @@ Each row is one page with its own HTML, CSS and JS. The owner is the only person
 
 | Page           | Files                              | Collaborator                   | Reviewer                      | Frontend due | Backend due | Review due | Status      |
 | -------------- | ---------------------------------- | ------------------------------ | ----------------------------- | ------------ | ----------- | ---------- | ----------- |
-| Home           | `pages/home/`                      | @achraf-ounis                  | @cherifi-Mohamed8             | 2026-11-06   | 2026-11-20  | 2026-11-22 | Not started |
-| Login          | `pages/login/`                     | @achraf-ounis                  | @cherifi-Mohamed8             | 2026-11-07   | 2026-11-21  | 2026-11-23 | Not started |
-| Register       | `pages/register/`                  | @achraf-ounis                  | @cherifi-Mohamed8             | 2026-11-08   | 2026-11-22  | 2026-11-24 | Not started |
+| Home           | `pages/home/`                      | @achraf-ounis                  | @cherifi-Mohamed8             | 2026-11-06   | 2026-11-20  | 2026-11-22 | Pushed 12-01-2026 |
+| Login          | `pages/login/`                     | @achraf-ounis                  | @cherifi-Mohamed8             | 2026-11-07   | 2026-11-21  | 2026-11-23 | Pushed 12-03-2026 |
+| Register       | `pages/register/`                  | @achraf-ounis                  | @cherifi-Mohamed8             | 2026-11-08   | 2026-11-22  | 2026-11-24 | Pushed 12-03-2026 |
 | Case list      | `pages/cases/`                     | @cherifi-Mohamed8              | @zakaria-mazouzi0             | 2026-11-09   | 2026-11-23  | 2026-11-25 | Finished |
 | Case workspace | `pages/case-detail/`               | @cherifi-Mohamed8              | @zakaria-mazouzi0             | 2026-11-12   | 2026-11-26  | 2026-11-28 | Finished |
 | Leaderboard    | `pages/leaderboard/`               | @zakaria-mazouzi0              | @chetouaneabdelkhalek-source  | 2026-11-10   | 2026-11-24  | 2026-11-26 | Not started |
