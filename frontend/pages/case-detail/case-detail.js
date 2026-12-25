@@ -2,7 +2,7 @@ import { api } from "../../shared/api.js";
 import { pageUrl, showAccount } from "../../shared/session.js";
 import { Lesson } from "../../shared/lesson.js";
 import { colourSql } from "../../shared/sql-colors.js";
-import { element, plural, showBrief, SqlView } from "../../shared/sql-view.js";
+import { element, plural, showBrief, showTruth, SqlView } from "../../shared/sql-view.js";
 import { SqlEngine } from "../../workers/sql-engine.js";
 
 const $ = (id) => document.getElementById(id);
@@ -119,18 +119,7 @@ function renderClosing({ next, historyNote }) {
     $("next-case").textContent = `Next: ${next.title}`;
     $("next-case").href = pageUrl("case-detail", { case: next.slug });
   }
-  $("truth").hidden = !historyNote;
-  $("truth-text").replaceChildren(...(historyNote ?? "").split(/\n{2,}/).map((text) => {
-    const paragraph = element("p");
-    for (const line of text.split("\n")) {
-      // "Title of a source https://address" becomes a link.
-      const [, title, address] = line.match(/^(.+) (https:\/\/\S+)$/) ?? [];
-      const part = element(title ? "a" : "span", title ?? line);
-      if (address) Object.assign(part, { href: address, target: "_blank", rel: "noopener" });
-      paragraph.append(part);
-    }
-    return paragraph;
-  }));
+  showTruth(historyNote);
 }
 
 /* ---------- Tutorial steps ---------- */

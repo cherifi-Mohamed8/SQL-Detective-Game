@@ -743,7 +743,7 @@ a:hover {
   font-size: 1.375rem;
 }
 
-.chapter-years,
+.chapter-about,
 .chapter-progress {
   font-size: 0.9375rem;
 }
@@ -975,6 +975,134 @@ a:hover {
 
 :root[data-theme="night"] [data-chapter="business"] .chapter-drawing {
   background-image: url("../../assets/chapters/business-night.svg");
+}
+
+[data-chapter="breakins"] .chapter-drawing {
+  background-image: url("../../assets/chapters/breakins.svg");
+}
+
+:root[data-theme="night"] [data-chapter="breakins"] .chapter-drawing {
+  background-image: url("../../assets/chapters/breakins-night.svg");
+}
+
+[data-chapter="traces"] .chapter-drawing {
+  background-image: url("../../assets/chapters/traces.svg");
+}
+
+:root[data-theme="night"] [data-chapter="traces"] .chapter-drawing {
+  background-image: url("../../assets/chapters/traces-night.svg");
+}
+
+[data-chapter="robberies"] .chapter-drawing {
+  background-image: url("../../assets/chapters/robberies.svg");
+}
+
+:root[data-theme="night"] [data-chapter="robberies"] .chapter-drawing {
+  background-image: url("../../assets/chapters/robberies-night.svg");
+}
+
+[data-chapter="swindlers"] .chapter-drawing {
+  background-image: url("../../assets/chapters/swindlers.svg");
+}
+
+:root[data-theme="night"] [data-chapter="swindlers"] .chapter-drawing {
+  background-image: url("../../assets/chapters/swindlers-night.svg");
+}
+
+[data-chapter="insiders"] .chapter-drawing {
+  background-image: url("../../assets/chapters/insiders.svg");
+}
+
+:root[data-theme="night"] [data-chapter="insiders"] .chapter-drawing {
+  background-image: url("../../assets/chapters/insiders-night.svg");
+}
+
+[data-chapter="logins"] .chapter-drawing {
+  background-image: url("../../assets/chapters/logins.svg");
+}
+
+:root[data-theme="night"] [data-chapter="logins"] .chapter-drawing {
+  background-image: url("../../assets/chapters/logins-night.svg");
+}
+
+[data-chapter="tricks"] .chapter-drawing {
+  background-image: url("../../assets/chapters/tricks.svg");
+}
+
+:root[data-theme="night"] [data-chapter="tricks"] .chapter-drawing {
+  background-image: url("../../assets/chapters/tricks-night.svg");
+}
+
+[data-chapter="machines"] .chapter-drawing {
+  background-image: url("../../assets/chapters/machines.svg");
+}
+
+:root[data-theme="night"] [data-chapter="machines"] .chapter-drawing {
+  background-image: url("../../assets/chapters/machines-night.svg");
+}
+
+[data-chapter="traitors"] .chapter-drawing {
+  background-image: url("../../assets/chapters/traitors.svg");
+}
+
+:root[data-theme="night"] [data-chapter="traitors"] .chapter-drawing {
+  background-image: url("../../assets/chapters/traitors-night.svg");
+}
+
+[data-chapter="masks"] .chapter-drawing {
+  background-image: url("../../assets/chapters/masks.svg");
+}
+
+:root[data-theme="night"] [data-chapter="masks"] .chapter-drawing {
+  background-image: url("../../assets/chapters/masks-night.svg");
+}
+
+[data-chapter="bills"] .chapter-drawing {
+  background-image: url("../../assets/chapters/bills.svg");
+}
+
+:root[data-theme="night"] [data-chapter="bills"] .chapter-drawing {
+  background-image: url("../../assets/chapters/bills-night.svg");
+}
+
+[data-chapter="payroll"] .chapter-drawing {
+  background-image: url("../../assets/chapters/payroll.svg");
+}
+
+:root[data-theme="night"] [data-chapter="payroll"] .chapter-drawing {
+  background-image: url("../../assets/chapters/payroll-night.svg");
+}
+
+[data-chapter="bigmoney"] .chapter-drawing {
+  background-image: url("../../assets/chapters/bigmoney.svg");
+}
+
+:root[data-theme="night"] [data-chapter="bigmoney"] .chapter-drawing {
+  background-image: url("../../assets/chapters/bigmoney-night.svg");
+}
+
+[data-chapter="customers"] .chapter-drawing {
+  background-image: url("../../assets/chapters/customers.svg");
+}
+
+:root[data-theme="night"] [data-chapter="customers"] .chapter-drawing {
+  background-image: url("../../assets/chapters/customers-night.svg");
+}
+
+[data-chapter="warehouse"] .chapter-drawing {
+  background-image: url("../../assets/chapters/warehouse.svg");
+}
+
+:root[data-theme="night"] [data-chapter="warehouse"] .chapter-drawing {
+  background-image: url("../../assets/chapters/warehouse-night.svg");
+}
+
+[data-chapter="office"] .chapter-drawing {
+  background-image: url("../../assets/chapters/office.svg");
+}
+
+:root[data-theme="night"] [data-chapter="office"] .chapter-drawing {
+  background-image: url("../../assets/chapters/office-night.svg");
 }
 
 [data-chapter="medicine"] .chapter-drawing {

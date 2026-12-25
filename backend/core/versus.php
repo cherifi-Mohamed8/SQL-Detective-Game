@@ -84,10 +84,13 @@ function add_player(int $matchId, int $userId): void
     query('UPDATE users SET active_match_id = ? WHERE id = ?', [$matchId, $userId]);
 }
 
-/** SQL condition: nobody of these two users has met this case in a match. */
+/** SQL condition: neither of these two users knows this case, from a match or from the time when it was a single-player case. */
 const CASE_IS_NEW = 'NOT EXISTS (
-    SELECT 1 FROM matches seen JOIN match_players seen_by ON seen_by.match_id = seen.id
-    WHERE seen.case_id = c.id AND seen_by.user_id IN (?, %s))';
+    SELECT 1 FROM users u2
+    LEFT JOIN match_players seen_by ON seen_by.user_id = u2.id
+    LEFT JOIN matches seen ON seen.id = seen_by.match_id AND seen.case_id = c.id
+    LEFT JOIN attempts opened ON opened.user_id = u2.id AND opened.case_id = c.id
+    WHERE u2.id IN (?, %s) AND (seen.id IS NOT NULL OR opened.id IS NOT NULL))';
 
 function has_new_versus_case(int $userId): bool
 {
@@ -379,11 +382,12 @@ function public_match(array $match, bool $withCase): array
         return $data;
     }
     $case = fetch_one(
-        'SELECT title, story, question, difficulty, answer_type, starter_query, solution_query FROM cases WHERE id = ?',
+        'SELECT title, setting, story, question, history_note, difficulty, answer_type, starter_query, solution_query FROM cases WHERE id = ?',
         [$match['case_id']],
     );
     $data['case'] = [
         'title'        => $case['title'],
+        'setting'      => $case['setting'],
         'story'        => $case['story'],
         'question'     => $case['question'],
         'difficulty'   => $case['difficulty'],
@@ -398,6 +402,7 @@ function public_match(array $match, bool $withCase): array
             'ratingBefore' => $me['rating_before'],
             'ratingAfter'  => $me['rating_after'],
             'solution'     => $case['solution_query'],
+            'historyNote'  => $case['history_note'],
         ];
     }
     return $data;

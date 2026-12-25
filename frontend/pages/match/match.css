@@ -595,6 +595,27 @@ main {
   margin-bottom: 1.5rem;
 }
 
+.truth {
+  max-width: 38rem;
+  margin-top: 1rem;
+  padding: 1.25rem 1.5rem 1.5rem;
+  border: 1px solid var(--folder-line);
+  border-radius: var(--radius);
+  background: var(--folder);
+}
+
+.truth p {
+  margin-top: 0.75rem;
+}
+
+.truth p > * {
+  display: block;
+}
+
+.truth p:last-child {
+  font-size: 0.9375rem;
+}
+
 .solution {
   max-width: 100%;
   margin: 0;

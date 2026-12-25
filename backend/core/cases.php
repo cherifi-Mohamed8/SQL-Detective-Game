@@ -28,16 +28,42 @@ const FIELDS = [
     'comedy'    => ['title' => 'Comedy', 'about' => 'Very serious investigations of very silly crimes'],
     'history'   => ['title' => 'History', 'about' => 'From ancient Ur to the Cold War'],
 ];
-/** History is long, so it has chapters. In every other field the field is the chapter. */
-const HISTORY_CHAPTERS = [
-    'cities'     => ['title' => 'First Cities', 'years' => '2100 to 1100 BC'],
-    'empires'    => ['title' => 'Greece, Persia and Rome', 'years' => '500 BC to 250 AD'],
-    'caravans'   => ['title' => 'Caravans and Cathedrals', 'years' => '830 to 1450'],
-    'discovery'  => ['title' => 'Age of Discovery', 'years' => '1450 to 1640'],
-    'revolution' => ['title' => 'Reason and Revolution', 'years' => '1750 to 1801'],
-    'steam'      => ['title' => 'Steam and Wire', 'years' => '1834 to 1900'],
-    'turmoil'    => ['title' => 'A World in Turmoil', 'years' => '1922 to 1943'],
-    'coldwar'    => ['title' => 'Cold War', 'years' => '1955 to 1985'],
+/** Some fields have chapters, each with its own drawing. In every other field the field is the chapter. */
+const CHAPTERS = [
+    'crime' => [
+        'breakins'  => ['title' => 'Break-ins', 'about' => 'Ladders, keys and quiet dogs'],
+        'traces'    => ['title' => 'Traces and Alibis', 'about' => 'What people say, and what they leave behind'],
+        'robberies' => ['title' => 'Robberies', 'about' => 'Planned for weeks, over in minutes'],
+        'swindlers' => ['title' => 'Swindlers', 'about' => 'Nothing is what it seems to be'],
+        'insiders'  => ['title' => 'Inside Jobs', 'about' => 'The thief already had the key'],
+    ],
+    'cyber' => [
+        'logins'   => ['title' => 'Logins and Passwords', 'about' => 'The right word, the wrong person'],
+        'tricks'   => ['title' => 'Traps and Tricks', 'about' => 'Nobody was hacked, somebody was fooled'],
+        'machines' => ['title' => 'Worms, Bots and Machines', 'about' => 'Programs that never sleep'],
+        'traitors' => ['title' => 'The Enemy Inside', 'about' => 'Colleagues with a second plan'],
+        'masks'    => ['title' => 'Behind the Mask', 'about' => 'Every hidden name has habits'],
+    ],
+    'money' => [
+        'bills'    => ['title' => 'Bills and Receipts', 'about' => 'Paper that tells stories'],
+        'payroll'  => ['title' => 'Hands in the Till', 'about' => 'Trusted people and small helpings'],
+        'bigmoney' => ['title' => 'Big Money', 'about' => 'Banks, shares and golden promises'],
+    ],
+    'business' => [
+        'customers' => ['title' => 'Shops and Customers', 'about' => 'Who buys, who leaves, who pretends'],
+        'warehouse' => ['title' => 'Warehouse and Road', 'about' => 'What came in, and what went missing'],
+        'office'    => ['title' => 'Behind the Office Door', 'about' => 'Bonuses, secrets and strange owners'],
+    ],
+    'history' => [
+        'cities'     => ['title' => 'First Cities', 'about' => '2100 to 1100 BC'],
+        'empires'    => ['title' => 'Greece, Persia and Rome', 'about' => '500 BC to 250 AD'],
+        'caravans'   => ['title' => 'Caravans and Cathedrals', 'about' => '830 to 1450'],
+        'discovery'  => ['title' => 'Age of Discovery', 'about' => '1450 to 1640'],
+        'revolution' => ['title' => 'Reason and Revolution', 'about' => '1750 to 1801'],
+        'steam'      => ['title' => 'Steam and Wire', 'about' => '1834 to 1900'],
+        'turmoil'    => ['title' => 'A World in Turmoil', 'about' => '1922 to 1943'],
+        'coldwar'    => ['title' => 'Cold War', 'about' => '1955 to 1985'],
+    ],
 ];
 /** Cases taken off the site give their number away and move above this one. */
 const RETIRED_NUMBERS = 900;
@@ -152,7 +178,15 @@ function case_number(array $case): string
 /** The field of a chapter, or null when there is no such chapter. */
 function field_of(?string $chapter): ?string
 {
-    return isset(HISTORY_CHAPTERS[$chapter]) ? 'history' : (isset(FIELDS[$chapter]) && $chapter !== 'history' ? $chapter : null);
+    if (isset(FIELDS[$chapter]) && !isset(CHAPTERS[$chapter])) {
+        return $chapter;
+    }
+    foreach (CHAPTERS as $field => $chapters) {
+        if (isset($chapters[$chapter])) {
+            return $field;
+        }
+    }
+    return null;
 }
 
 /** The fields for the browser: [{key, title, about}, ...]. */
@@ -161,13 +195,12 @@ function field_list(): array
     return array_map(static fn (string $key, array $field): array => ['key' => $key] + $field, array_keys(FIELDS), array_values(FIELDS));
 }
 
-/** The chapters for the browser: [{key, field, title, years}, ...]. */
+/** The chapters for the browser: [{key, field, title, about}, ...]. */
 function chapter_list(): array
 {
     $list = [];
     foreach (FIELDS as $key => $field) {
-        $chapters = $key === 'history' ? HISTORY_CHAPTERS : [$key => ['title' => $field['title'], 'years' => '']];
-        foreach ($chapters as $chapter => $texts) {
+        foreach (CHAPTERS[$key] ?? [$key => $field] as $chapter => $texts) {
             $list[] = ['key' => $chapter, 'field' => $key] + $texts;
         }
     }

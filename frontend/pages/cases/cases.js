@@ -111,7 +111,7 @@ function fieldTile(field) {
 }
 
 /** A list of cases that opens and closes. It starts open or closed, until the player clicks on it. */
-function box({ key, title, years = "" }, items, all, open, name = key) {
+function box({ key, title, about }, items, all, open, name = key) {
   const node = chapterTemplate.content.cloneNode(true);
   const details = node.querySelector("details");
   details.dataset.chapter = key;
@@ -119,7 +119,7 @@ function box({ key, title, years = "" }, items, all, open, name = key) {
   // The click comes before the list opens or closes.
   node.querySelector("summary").addEventListener("click", () => rememberChoice(name, !details.open));
   node.querySelector("h2").textContent = title;
-  node.querySelector(".chapter-years").textContent = years;
+  node.querySelector(".chapter-about").textContent = about;
   node.querySelector(".chapter-progress").textContent = progressText(key, all);
   node.querySelector("ul").replaceChildren(...items.map(card));
   return node;
@@ -133,7 +133,7 @@ function tutorialBox(visible) {
   const all = cases.filter(inside);
   const finished = all.every((item) => item.progress === "solved");
   const field = fields.find(({ key }) => key === "tutorial");
-  return [box({ ...field, years: field.about }, items, all, !finished, finished ? "tutorial-solved" : "tutorial")];
+  return [box(field, items, all, !finished, finished ? "tutorial-solved" : "tutorial")];
 }
 
 /** The cases of one field: a plain list, or chapters where the field has them. */
@@ -205,11 +205,14 @@ async function load() {
     const data = await api.get("cases/list.php");
     showAccount(data.user);
     // Cases an administrator adds without a chapter get a place of their own at the end.
-    const other = { key: "other", field: "other", title: "More cases", about: "Not sorted into a field yet", years: "" };
+    const other = { key: "other", field: "other", title: "More cases", about: "Not sorted into a field yet" };
     fields = [...data.fields, other];
     chapters = [...data.chapters, other];
     const fieldOf = Object.fromEntries(chapters.map(({ key, field }) => [key, field]));
-    cases = data.cases.map((item) => ({ ...item, chapter: item.chapter ?? "other", field: fieldOf[item.chapter ?? "other"] }));
+    cases = data.cases.map((item) => {
+      const chapter = item.chapter in fieldOf ? item.chapter : "other";
+      return { ...item, chapter, field: fieldOf[chapter] };
+    });
     if (chosen !== null) showField();
     render();
   } catch (error) {

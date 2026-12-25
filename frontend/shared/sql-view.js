@@ -34,6 +34,22 @@ export function showBrief({ title, story, question, answerType }) {
   $("answer").placeholder = answerType === "date" ? "YYYY-MM-DD" : "";
 }
 
+/** What is true in a history case. The server sends it only when the case is over. */
+export function showTruth(historyNote) {
+  document.getElementById("truth").hidden = !historyNote;
+  document.getElementById("truth-text").replaceChildren(...(historyNote ?? "").split(/\n{2,}/).map((text) => {
+    const paragraph = element("p");
+    for (const line of text.split("\n")) {
+      // "Title of a source https://address" becomes a link.
+      const [, title, address] = line.match(/^(.+) (https:\/\/\S+)$/) ?? [];
+      const part = element(title ? "a" : "span", title ?? line);
+      if (address) Object.assign(part, { href: address, target: "_blank", rel: "noopener" });
+      paragraph.append(part);
+    }
+    return paragraph;
+  }));
+}
+
 export class SqlView {
   #name;
   #run;

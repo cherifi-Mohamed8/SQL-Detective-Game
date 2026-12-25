@@ -1,6 +1,6 @@
 import { api } from "../../shared/api.js";
 import { loadAccount, pageUrl } from "../../shared/session.js";
-import { plural, showBrief, SqlView } from "../../shared/sql-view.js";
+import { plural, showBrief, showTruth, SqlView } from "../../shared/sql-view.js";
 import { colourSql } from "../../shared/sql-colors.js";
 import { clock } from "../../shared/versus.js";
 
@@ -44,6 +44,7 @@ function render(match) {
 async function showCase(match) {
   caseShown = true;
   showBrief(match.case);
+  $("setting").textContent = match.case.setting;
   if (match.status === "finished") return;
   $("case").hidden = false;
   view.start(match.case.starterQuery);
@@ -58,7 +59,7 @@ async function showCase(match) {
 function showResult(match) {
   if (finished) return;
   finished = true;
-  const { outcome, reason, duration, ratingBefore, ratingAfter, solution } = match.result;
+  const { outcome, reason, duration, ratingBefore, ratingAfter, solution, historyNote } = match.result;
   const opponent = match.opponent?.username ?? "your opponent";
   $("case").hidden = true;
   $("status").textContent = "This match is over.";
@@ -71,6 +72,7 @@ function showResult(match) {
   $("rating-text").textContent =
     ratingAfter === null ? "This match does not change your rating." : `Your rating went from ${ratingBefore} to ${ratingAfter}.`;
   colourSql($("solution"), solution);
+  showTruth(historyNote);
   $("result").hidden = false;
   $("result").focus();
 }
