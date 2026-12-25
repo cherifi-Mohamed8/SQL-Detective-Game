@@ -54,6 +54,26 @@ const CHAPTERS = [
         'warehouse' => ['title' => 'Warehouse and Road', 'about' => 'What came in, and what went missing'],
         'office'    => ['title' => 'Behind the Office Door', 'about' => 'Bonuses, secrets and strange owners'],
     ],
+    'medicine' => [
+        'outbreaks' => ['title' => 'Outbreaks', 'about' => 'Who was the first, and what was in the pie?'],
+        'hospital'  => ['title' => 'Beds, Queues and Paperwork', 'about' => 'Hospitals run on lists'],
+        'pharmacy'  => ['title' => 'Laboratory and Pharmacy', 'about' => 'Every pill and every label counts'],
+    ],
+    'science' => [
+        'laboratory' => ['title' => 'In the Laboratory', 'about' => 'Numbers that are too good, too smooth or too similar'],
+        'digs'       => ['title' => 'Digs and Discoveries', 'about' => 'Old bones, old wood and young lies'],
+        'papers'     => ['title' => 'Papers and Prizes', 'about' => 'Fame is a strong motive'],
+    ],
+    'space' => [
+        'mission' => ['title' => 'Mission Control', 'about' => 'Forty screens, and one of them is lying'],
+        'crew'    => ['title' => 'Life on Board', 'about' => 'Small rooms, long months, big secrets'],
+        'sky'     => ['title' => 'Telescopes and Satellites', 'about' => 'Something up there does not belong there'],
+    ],
+    'nature' => [
+        'animals' => ['title' => 'Animals and Their Enemies', 'about' => 'Collars, rings and very suspicious pigeons'],
+        'forest'  => ['title' => 'Forest and Field', 'about' => 'Every tree has a number'],
+        'water'   => ['title' => 'Rivers and Seas', 'about' => 'What lies below, and who throws it in'],
+    ],
     'history' => [
         'cities'     => ['title' => 'First Cities', 'about' => '2100 to 1100 BC'],
         'empires'    => ['title' => 'Greece, Persia and Rome', 'about' => '500 BC to 250 AD'],

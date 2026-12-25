@@ -1105,12 +1105,60 @@ a:hover {
   background-image: url("../../assets/chapters/office-night.svg");
 }
 
+[data-chapter="outbreaks"] .chapter-drawing {
+  background-image: url("../../assets/chapters/outbreaks.svg");
+}
+
+:root[data-theme="night"] [data-chapter="outbreaks"] .chapter-drawing {
+  background-image: url("../../assets/chapters/outbreaks-night.svg");
+}
+
+[data-chapter="hospital"] .chapter-drawing {
+  background-image: url("../../assets/chapters/hospital.svg");
+}
+
+:root[data-theme="night"] [data-chapter="hospital"] .chapter-drawing {
+  background-image: url("../../assets/chapters/hospital-night.svg");
+}
+
+[data-chapter="pharmacy"] .chapter-drawing {
+  background-image: url("../../assets/chapters/pharmacy.svg");
+}
+
+:root[data-theme="night"] [data-chapter="pharmacy"] .chapter-drawing {
+  background-image: url("../../assets/chapters/pharmacy-night.svg");
+}
+
 [data-chapter="medicine"] .chapter-drawing {
   background-image: url("../../assets/chapters/medicine.svg");
 }
 
 :root[data-theme="night"] [data-chapter="medicine"] .chapter-drawing {
   background-image: url("../../assets/chapters/medicine-night.svg");
+}
+
+[data-chapter="laboratory"] .chapter-drawing {
+  background-image: url("../../assets/chapters/laboratory.svg");
+}
+
+:root[data-theme="night"] [data-chapter="laboratory"] .chapter-drawing {
+  background-image: url("../../assets/chapters/laboratory-night.svg");
+}
+
+[data-chapter="digs"] .chapter-drawing {
+  background-image: url("../../assets/chapters/digs.svg");
+}
+
+:root[data-theme="night"] [data-chapter="digs"] .chapter-drawing {
+  background-image: url("../../assets/chapters/digs-night.svg");
+}
+
+[data-chapter="papers"] .chapter-drawing {
+  background-image: url("../../assets/chapters/papers.svg");
+}
+
+:root[data-theme="night"] [data-chapter="papers"] .chapter-drawing {
+  background-image: url("../../assets/chapters/papers-night.svg");
 }
 
 [data-chapter="science"] .chapter-drawing {
@@ -1121,12 +1169,60 @@ a:hover {
   background-image: url("../../assets/chapters/science-night.svg");
 }
 
+[data-chapter="mission"] .chapter-drawing {
+  background-image: url("../../assets/chapters/mission.svg");
+}
+
+:root[data-theme="night"] [data-chapter="mission"] .chapter-drawing {
+  background-image: url("../../assets/chapters/mission-night.svg");
+}
+
+[data-chapter="crew"] .chapter-drawing {
+  background-image: url("../../assets/chapters/crew.svg");
+}
+
+:root[data-theme="night"] [data-chapter="crew"] .chapter-drawing {
+  background-image: url("../../assets/chapters/crew-night.svg");
+}
+
+[data-chapter="sky"] .chapter-drawing {
+  background-image: url("../../assets/chapters/sky.svg");
+}
+
+:root[data-theme="night"] [data-chapter="sky"] .chapter-drawing {
+  background-image: url("../../assets/chapters/sky-night.svg");
+}
+
 [data-chapter="space"] .chapter-drawing {
   background-image: url("../../assets/chapters/space.svg");
 }
 
 :root[data-theme="night"] [data-chapter="space"] .chapter-drawing {
   background-image: url("../../assets/chapters/space-night.svg");
+}
+
+[data-chapter="animals"] .chapter-drawing {
+  background-image: url("../../assets/chapters/animals.svg");
+}
+
+:root[data-theme="night"] [data-chapter="animals"] .chapter-drawing {
+  background-image: url("../../assets/chapters/animals-night.svg");
+}
+
+[data-chapter="forest"] .chapter-drawing {
+  background-image: url("../../assets/chapters/forest.svg");
+}
+
+:root[data-theme="night"] [data-chapter="forest"] .chapter-drawing {
+  background-image: url("../../assets/chapters/forest-night.svg");
+}
+
+[data-chapter="water"] .chapter-drawing {
+  background-image: url("../../assets/chapters/water.svg");
+}
+
+:root[data-theme="night"] [data-chapter="water"] .chapter-drawing {
+  background-image: url("../../assets/chapters/water-night.svg");
 }
 
 [data-chapter="nature"] .chapter-drawing {
