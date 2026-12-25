@@ -103,7 +103,7 @@ function showWaiting(match) {
       : `Looking for an opponent… ${clock(performance.now() - waitingSince)}`,
   );
   $("invite").hidden = !friend;
-  if (friend) $("link").value = pageUrl("versus", { join: match.code });
+  if (friend) $("link").value = new URL(`?join=${match.code}`, location.href).href;
 }
 
 /** Run a button's request; show its error under the buttons. */

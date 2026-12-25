@@ -2,7 +2,7 @@
 FROM php:8.2-apache
 
 RUN docker-php-ext-install -j2 pdo_mysql opcache \
- && a2enmod headers \
+ && a2enmod headers rewrite \
  && cp "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini"
 COPY deploy/php.ini $PHP_INI_DIR/conf.d/sql-detective.ini
 COPY deploy/apache.conf /etc/apache2/sites-available/000-default.conf

@@ -3,6 +3,7 @@
 import { api } from "./api.js";
 
 const PAGES = new URL("../pages/", import.meta.url);
+const GAME = new URL("../../", import.meta.url); // online, pages have short addresses outside PAGES
 
 export function pageUrl(name, params = {}) {
   const url = new URL(`${name}/${name}.html`, PAGES);
@@ -64,7 +65,7 @@ export function showAccount(user) {
   if (!user || user.role === "guest") {
     // Coming from a sign-in page, keep its destination instead of returning to it.
     const next = new URLSearchParams(location.search).get("next") ?? location.pathname + location.search;
-    const here = /\/(login|register|verify|reset)\.html$/.test(location.pathname) && next.startsWith(location.pathname) ? {} : { next };
+    const here = /\/(login|register|verify|reset)(\.html)?$/.test(location.pathname) && next.startsWith(location.pathname) ? {} : { next };
     area.replaceChildren(
       link("Sign in", pageUrl("login", here), "sign-in-link"),
       link("Register", pageUrl("register", here), "register-link"),
@@ -111,7 +112,8 @@ export function nextPage(fallback) {
   if (next) {
     try {
       const url = new URL(next, location.href);
-      if (url.origin === PAGES.origin && url.pathname.startsWith(PAGES.pathname)) return url.href;
+      const inGame = url.origin === GAME.origin && url.pathname.startsWith(GAME.pathname);
+      if (inGame && !url.pathname.includes("/backend/")) return url.href;
     } catch {
       // Not a valid address: use the fallback.
     }

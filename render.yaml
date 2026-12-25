@@ -3,7 +3,7 @@
 # The Google and email settings are added there later: docs/DEPLOY.md.
 services:
   - type: web
-    name: sql-detective
+    name: sql-detective-game
     runtime: docker
     plan: free
     region: frankfurt

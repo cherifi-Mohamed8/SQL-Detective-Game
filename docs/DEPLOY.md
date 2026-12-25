@@ -38,15 +38,17 @@ Later cases are added on the site's admin page, so their answers never reach Git
    repository only.
 2. Choose **New > Blueprint** and select the repository. Render reads `render.yaml`
    and asks for the database host, user and password from step 1.
-3. When it is live, note the address, for example `https://sql-detective.onrender.com`.
+3. When it is live, note the address, for example `https://sql-detective-game.onrender.com`.
    Each start updates the tables by itself.
+   The address is fixed when the service is created. For another one, change `name`
+   in `render.yaml` first, then create the service again.
 
 ## 4. Google sign-in
 
 1. At https://console.cloud.google.com create a project "SQL Detective".
 2. Open **Google Auth Platform**. Audience: **External**. App name: SQL Detective.
    Home page: the Render address. Privacy page:
-   `<address>/frontend/pages/privacy/privacy.html`. No extra scopes.
+   `<address>/privacy`. No extra scopes.
 3. Under **Clients**, create a **Web application** with this redirect address:
    `<address>/backend/api/auth/google-callback.php`
 4. In Render, under **Environment**, add `SQLDG_GOOGLE_CLIENT_ID` and
