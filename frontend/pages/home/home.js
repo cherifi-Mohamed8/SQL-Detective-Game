@@ -1,53 +1,27 @@
-// Home page: bureau terminal landing.
-// Mirrors SQL-Detective-Game's shell: the "Admin Sandbox" module is only
-// shown when the server session says the current user is an admin.
-import { isAdmin } from "../../shared/auth.js";
-import { isBackendOnline } from "../../shared/api.js";
-import { demoCases } from "../../shared/demo-data.js";
+import { api } from "../../shared/api.js";
+import { pageUrl, showAccount } from "../../shared/session.js";
 
-const connectionStatus = document.getElementById("connection-status");
+const status = document.getElementById("cases-status");
+const list = document.getElementById("cases");
+const template = document.getElementById("case-row");
 
-function setConnectionText(mode, text) {
-  connectionStatus.dataset.mode = mode;
-  connectionStatus.textContent = text;
-}
+try {
+  const { user, cases } = await api.get("cases/list.php");
+  showAccount(user);
 
-async function initConnection() {
-  try {
-    const online = await isBackendOnline();
-    if (online) {
-      setConnectionText("online", "Live backend data · wrong answers only");
-    } else {
-      setConnectionText("demo", "Demo data · backend offline");
-    }
-  } catch (error) {
-    setConnectionText("demo", "Demo data · backend offline");
+  // Unsolved cases first; the server already sorts them by order of play.
+  const next = [...cases.filter((item) => item.progress !== "solved"), ...cases.filter((item) => item.progress === "solved")];
+  for (const item of next.slice(0, 3)) {
+    const row = template.content.cloneNode(true);
+    row.querySelector("a").href = pageUrl("case-detail", { case: item.slug });
+    row.querySelector(".case-title").textContent = item.title;
+    row.querySelector(".case-summary").textContent = item.summary;
+    row.querySelector(".case-difficulty").textContent = item.difficulty;
+    list.append(row);
   }
+  status.textContent = "No cases have been published yet.";
+  status.hidden = cases.length > 0;
+} catch (error) {
+  showAccount(null);
+  status.textContent = `The cases could not be loaded. ${error.message}`;
 }
-
-async function init() {
-  await initConnection();
-  const admin = await isAdmin();
-
-  document.documentElement.dataset.admin = admin ? "1" : "0";
-
-  const adminCard = document.querySelector("#admin-module-card");
-  if (adminCard) {
-    if (!admin) {
-      const openBtn = adminCard.querySelector(".case-open-btn");
-      if (openBtn) openBtn.remove();
-      const snippet = adminCard.querySelector(".case-snippet");
-      if (snippet) snippet.textContent = "Restricted module — available to bureau admins only.";
-      const chip = adminCard.querySelector(".case-points-chip");
-      if (chip) chip.textContent = "RESTRICTED";
-    }
-  }
-
-  const adminNavLink = document.querySelector('nav a[href="../admin/admin.html"][data-admin-only]');
-  if (adminNavLink) {
-    adminNavLink.hidden = !admin;
-  }
-}
-
-init();
-initConnection();
