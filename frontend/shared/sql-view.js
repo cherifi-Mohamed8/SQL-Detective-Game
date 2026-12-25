@@ -1,7 +1,14 @@
 // The evidence side of a case: editor, tables, results and history. Used by
 // case-detail (SQL runs in the browser) and match (SQL runs on the server).
 
+import { colourSql } from "./sql-colors.js";
+
 const HISTORY_LIMIT = 30;
+// Hard to reach on a phone keyboard, so they get buttons. | marks the cursor.
+const KEYS = ["SELECT", "*", "FROM", "WHERE", "=", "'|'", ",", "AND", "OR", "JOIN", "ON", ".", "(|)", "LIKE", "%", "<", ">",
+  "COUNT(|)", "GROUP BY", "ORDER BY", "DESC", "LIMIT", "NOT", "IN", "_", ";"];
+const oneColumn = matchMedia("(max-width: 60rem)"); // the same width as in the pages' CSS
+const touch = matchMedia("(pointer: coarse)");
 const $ = (id) => document.getElementById(id);
 
 export function plural(count, word) {
@@ -45,7 +52,7 @@ export class SqlView {
 
   /** Show the last query, or the case's first one, and the history. */
   start(starterQuery) {
-    $("sql").value = this.#recall("query") ?? starterQuery;
+    this.#setQuery(this.#recall("query") ?? starterQuery);
     this.#showHistory();
   }
 
@@ -56,7 +63,9 @@ export class SqlView {
   }
 
   showTables(tables) {
-    $("tables-status").textContent = "Select a column to add it to your query.";
+    $("tables-status").textContent = oneColumn.matches
+      ? "Open a table to see its columns. Select a column to add it to your query."
+      : "Select a column to add it to your query.";
     $("tables").replaceChildren(...tables.map((table) => this.#tableBox(table)));
   }
 
@@ -87,7 +96,9 @@ export class SqlView {
   }
 
   #tableBox(table) {
-    const box = element("div", undefined, "db-table panel");
+    const box = element("details", undefined, "db-table panel");
+    box.open = !oneColumn.matches; // on a phone, open tables would fill many screens
+    const summary = element("summary");
     const heading = element("h3", table.name);
     heading.append(element("span", plural(table.rowCount, "row")));
     const list = element("ul");
@@ -100,20 +111,59 @@ export class SqlView {
           ? `→ ${column.references}`
           : column.type.toLowerCase();
       button.append(element("span", type));
-      button.addEventListener("click", () => this.#insert(column.name));
+      button.addEventListener("click", () => {
+        this.#insert(column.name);
+        if (!touch.matches) return $("sql").focus();
+        // The editor may be off the screen, and focus would open the keyboard.
+        button.classList.add("added");
+        setTimeout(() => button.classList.remove("added"), 900);
+      });
       const item = element("li");
       item.append(button);
       list.append(item);
     }
-    box.append(heading, list);
+    summary.append(heading);
+    box.append(summary, list);
     return box;
   }
 
   #insert(text) {
     const editor = $("sql");
-    editor.focus();
     editor.setRangeText(text, editor.selectionStart, editor.selectionEnd, "end");
-    this.#remember("query", editor.value);
+    this.#queryChanged();
+  }
+
+  /** One of KEYS. Words get the spaces they need, and | becomes the cursor. */
+  #insertKey(key) {
+    const editor = $("sql");
+    const isWord = /^[A-Z]/.test(key);
+    const before = isWord && /[^\s(]$/.test(editor.value.slice(0, editor.selectionStart)) ? " " : "";
+    const [left, right] = key.split("|");
+    this.#insert(before + left + (right ?? (isWord ? " " : "")));
+    if (right) editor.selectionStart = editor.selectionEnd -= right.length;
+  }
+
+  #setQuery(sql) {
+    $("sql").value = sql;
+    this.#queryChanged();
+  }
+
+  #queryChanged() {
+    const sql = $("sql").value;
+    colourSql($("sql-colours"), `${sql}\n`); // the empty last line needs its height too
+    this.#remember("query", sql);
+  }
+
+  /** Phones turn ' into ’ and -- into —, which SQL does not understand. */
+  #straighten(event) {
+    if (event.inputType === "insertFromPaste" || event.isComposing) return;
+    const editor = $("sql");
+    const plain = (text) => text.replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/—/g, "--");
+    const fixed = plain(editor.value);
+    if (fixed === editor.value) return;
+    const cursor = plain(editor.value.slice(0, editor.selectionStart)).length;
+    editor.value = fixed;
+    editor.setSelectionRange(cursor, cursor);
   }
 
   #showRows({ columns, rows, truncated }, elapsed) {
@@ -157,13 +207,14 @@ export class SqlView {
     $("history-empty").hidden = history.length > 0;
     $("history").replaceChildren(
       ...history.map((sql) => {
-        const button = element("button", sql);
+        const button = element("button");
+        colourSql(button, sql);
         button.type = "button";
         button.title = "Put this query back in the editor";
         button.addEventListener("click", () => {
-          $("sql").value = sql;
-          this.#remember("query", sql);
-          $("sql").focus();
+          this.#setQuery(sql);
+          if (touch.matches) $("workspace").scrollIntoView();
+          else $("sql").focus();
         });
         const item = element("li");
         item.append(button);
@@ -189,6 +240,13 @@ export class SqlView {
     }
     this.#selectTab($("tab-results"));
     this.setBusy(false);
+    if (oneColumn.matches) {
+      $("sql").blur(); // closes the phone's keyboard, which covers the results
+      // Show the query with its results, or only the results after a long query.
+      const tabs = document.querySelector(".tabs");
+      const above = tabs.getBoundingClientRect().top - $("workspace").getBoundingClientRect().top;
+      (above < innerHeight * 0.5 ? $("workspace") : tabs).scrollIntoView();
+    }
   }
 
   async #resetData() {
@@ -210,6 +268,7 @@ export class SqlView {
         for (const other of button.parentElement.children) {
           other.setAttribute("aria-pressed", String(other === button));
         }
+        if (button.parentElement.getBoundingClientRect().top <= 0) $("workspace").scrollIntoView();
       });
     }
     for (const [index, tab] of this.#tabs.entries()) {
@@ -222,7 +281,18 @@ export class SqlView {
         next.focus();
       });
     }
-    $("sql").addEventListener("input", () => this.#remember("query", $("sql").value));
+    $("sql").addEventListener("input", (event) => {
+      this.#straighten(event);
+      this.#queryChanged();
+    });
+    for (const key of KEYS) {
+      const button = element("button", key.replace("|", key.startsWith("'") ? " " : ""));
+      button.type = "button";
+      button.addEventListener("pointerdown", (event) => event.preventDefault());
+      button.addEventListener("mousedown", (event) => event.preventDefault()); // keeps the keyboard open
+      button.addEventListener("click", () => this.#insertKey(key));
+      $("keys").append(button);
+    }
     $("sql").addEventListener("keydown", (event) => {
       if ((event.ctrlKey || event.metaKey) && event.key === "Enter") {
         event.preventDefault();

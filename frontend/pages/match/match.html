@@ -83,7 +83,11 @@
         <section class="evidence" aria-label="Evidence">
           <div class="editor panel">
             <label for="sql">SQL query</label>
-            <textarea id="sql" rows="9" spellcheck="false" autocapitalize="none" autocomplete="off"></textarea>
+            <div class="code">
+              <pre id="sql-colours" aria-hidden="true" translate="no"></pre>
+              <textarea id="sql" spellcheck="false" autocapitalize="none" autocomplete="off" autocorrect="off"></textarea>
+            </div>
+            <div class="keys" id="keys" role="group" aria-label="Add to the query"></div>
             <div class="editor-actions">
               <button class="button" id="run" type="button" disabled>Run query</button>
               <button class="button quiet" id="reset" type="button" disabled>Reset data</button>

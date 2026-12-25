@@ -517,5 +517,24 @@ a:hover {
     gap: 1rem;
   }
 }
+
+/* Fingers need more room than a mouse pointer. */
+@media (pointer: coarse) {
+  .brand {
+    padding: 0.75rem 0;
+  }
+
+  .site-nav a,
+  .account a,
+  .account button:not(.theme-toggle) {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+  }
+
+  .account .register-link {
+    min-height: 2.5rem;
+  }
+}
 /* theme:end */
 ```

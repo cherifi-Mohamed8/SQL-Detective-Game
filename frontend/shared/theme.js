@@ -12,8 +12,14 @@
     }
   };
 
+  // Phones colour the bar around the page with this.
+  const bar = document.createElement("meta");
+  bar.name = "theme-color";
+  document.head.append(bar);
+
   const apply = (night) => {
     root.dataset.theme = night ? "night" : "day";
+    bar.content = night ? "#000000" : "#f7f3ea"; // --paper
     document.getElementById("theme-toggle")?.setAttribute("aria-pressed", String(night));
   };
 

@@ -1,6 +1,7 @@
 import { api } from "../../shared/api.js";
 import { loadAccount, pageUrl } from "../../shared/session.js";
 import { plural, showBrief, SqlView } from "../../shared/sql-view.js";
+import { colourSql } from "../../shared/sql-colors.js";
 import { clock } from "../../shared/versus.js";
 
 const POLL_MS = 2000;
@@ -69,7 +70,7 @@ function showResult(match) {
   }[reason];
   $("rating-text").textContent =
     ratingAfter === null ? "This match does not change your rating." : `Your rating went from ${ratingBefore} to ${ratingAfter}.`;
-  $("solution").textContent = solution;
+  colourSql($("solution"), solution);
   $("result").hidden = false;
   $("result").focus();
 }

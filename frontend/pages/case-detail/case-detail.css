@@ -478,7 +478,40 @@ a:hover {
     gap: 1rem;
   }
 }
+
+/* Fingers need more room than a mouse pointer. */
+@media (pointer: coarse) {
+  .brand {
+    padding: 0.75rem 0;
+  }
+
+  .site-nav a,
+  .account a,
+  .account button:not(.theme-toggle) {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+  }
+
+  .account .register-link {
+    min-height: 2.5rem;
+  }
+}
 /* theme:end */
+
+:root {
+  --sql-keyword: #1f4e8c;
+  --sql-function: #7a3a94;
+  --sql-string: #39692c;
+  --sql-number: #9a4a00;
+}
+
+:root[data-theme="night"] {
+  --sql-keyword: #85b8f2;
+  --sql-function: #d0a5ec;
+  --sql-string: #a5d08f;
+  --sql-number: #f0b073;
+}
 
 .prop {
   background-image: url("../../assets/desk/magnifier.svg");
@@ -653,20 +686,109 @@ main {
   font-size: 0.875rem;
 }
 
-.editor textarea {
-  display: block;
+/* The coloured text lies exactly under the textarea, whose own text is
+   invisible. It also gives both their height, so the editor grows with the query. */
+.code {
+  display: grid;
+  min-height: 16rem;
+  max-height: 32rem;
+  overflow-y: auto;
+}
+
+.code pre,
+.code textarea {
+  grid-area: 1 / 1;
   width: 100%;
-  min-height: 9rem;
+  min-width: 0;
+  margin: 0;
   padding: 0.5rem 1rem 1rem;
   border: 0;
   background: none;
-  color: var(--ink);
   font: 400 1rem/1.6 var(--mono);
-  resize: vertical;
+  letter-spacing: 0;
+  tab-size: 4;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 
-.editor textarea:focus-visible {
+.code textarea {
+  height: 100%;
+  overflow: hidden;
+  color: transparent;
+  caret-color: var(--ink);
+  resize: none;
+}
+
+.code textarea::selection {
+  background: color-mix(in srgb, var(--line-strong) 45%, transparent);
+  color: transparent;
+}
+
+.code textarea:focus-visible {
   outline-offset: -2px;
+}
+
+/* Safari on iPhone moves the text of a textarea 3px inwards. */
+@supports (-webkit-touch-callout: none) {
+  .code pre {
+    padding-inline: calc(1rem + 3px);
+  }
+}
+
+/* High-contrast modes show the textarea's own text again. */
+@media (forced-colors: active) {
+  .code pre {
+    visibility: hidden;
+  }
+}
+
+.sql-keyword {
+  color: var(--sql-keyword);
+}
+
+.sql-function {
+  color: var(--sql-function);
+}
+
+.sql-string {
+  color: var(--sql-string);
+}
+
+.sql-number {
+  color: var(--sql-number);
+}
+
+.sql-comment {
+  color: var(--muted);
+}
+
+/* Words and signs for touch screens */
+.keys {
+  display: none;
+}
+
+@media (pointer: coarse) {
+  .keys {
+    display: flex;
+    gap: 0.375rem;
+    padding: 0.5rem 1rem;
+    overflow-x: auto;
+    border-top: 1px solid var(--line);
+    scrollbar-width: none;
+  }
+
+  .keys button {
+    flex: none;
+    min-width: 2.75rem;
+    min-height: 2.5rem;
+    padding: 0 0.625rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--shade);
+    color: var(--ink);
+    font: 400 0.9375rem/1 var(--mono);
+    touch-action: manipulation;
+  }
 }
 
 .editor-actions {
@@ -724,12 +846,20 @@ main {
   padding: 0.75rem 1rem;
 }
 
+.db-table summary {
+  cursor: pointer;
+  list-style: none;
+}
+
+.db-table summary::-webkit-details-marker {
+  display: none;
+}
+
 .db-table h3 {
   display: flex;
   justify-content: space-between;
   align-items: baseline;
   gap: 1rem;
-  margin-bottom: 0.375rem;
   font: 500 0.9375rem/1.5 var(--mono);
   overflow-wrap: anywhere;
 }
@@ -741,7 +871,7 @@ main {
 }
 
 .db-table ul {
-  margin: 0;
+  margin: 0.375rem 0 0;
   padding: 0;
   list-style: none;
 }
@@ -764,6 +894,10 @@ main {
 .db-table button:hover {
   color: var(--accent);
   text-decoration: underline;
+}
+
+.db-table .added span {
+  color: var(--success);
 }
 
 .db-table button span {
@@ -897,8 +1031,79 @@ main {
 }
 
 @media (max-width: 60rem) {
+  /* Stays in reach while the results or tables scroll by. */
+  .view-switch {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background: var(--paper);
+  }
+
+  .workspace,
+  .tabs {
+    scroll-margin-top: 3.5rem;
+  }
+
+  /* While working on the evidence, the screen belongs to the editor. */
+  body:has([data-view="evidence"]#workspace) .page-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 1.5rem;
+    min-height: 0;
+    margin-bottom: 0.75rem;
+    padding: 0.75rem 0 0;
+  }
+
+  body:has([data-view="evidence"]#workspace) :is(.prop, .back, #facts) {
+    display: none;
+  }
+
+  body:has([data-view="evidence"]#workspace) #title {
+    font-size: 1.25rem;
+  }
+
+  .code {
+    min-height: 9rem;
+  }
+
+  .evidence {
+    min-height: 100vh;
+  }
+
   .tables {
     max-height: none;
+    gap: 0.5rem;
+  }
+}
+
+@media (pointer: coarse) {
+  .shortcut {
+    display: none;
+  }
+
+  .tabs button {
+    min-height: 2.75rem;
+    padding-inline: 0.25rem;
+  }
+
+  .db-table {
+    padding-block: 0;
+  }
+
+  .db-table h3 {
+    align-items: center;
+    min-height: 2.75rem;
+  }
+
+  .db-table ul {
+    margin: 0 0 0.5rem;
+  }
+
+  .db-table button {
+    align-items: center;
+    min-height: 2.5rem;
+    border-top: 1px solid var(--line);
   }
 }
 

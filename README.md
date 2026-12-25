@@ -50,6 +50,7 @@ frontend/
   shared/session.js   account area of the header, redirects after sign-in
   shared/theme.js     night mode, remembered in the browser
   shared/sql-view.js  editor, tables, results and history of a case
+  shared/sql-colors.js  colours for SQL text
   shared/versus.js    small pieces of the multiplayer pages
   workers/            SQL engine: sql.js in a worker, with a 3 second limit
   vendor/, assets/    sql.js, fonts, icon and drawings
