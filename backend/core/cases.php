@@ -16,7 +16,6 @@ const FIELDS = [
     'nature'    => ['title' => 'Nature', 'about' => 'Animals, forests and those who harm them'],
     'sports'    => ['title' => 'Sports', 'about' => 'Fixed matches and strange records'],
     'games'     => ['title' => 'Video Games', 'about' => 'Cheaters, bots and lost loot'],
-    'culture'   => ['title' => 'Music, Film and Art', 'about' => 'Fake hits, forged paintings, spoilers'],
     'transport' => ['title' => 'Transport', 'about' => 'Trains, planes and lost luggage'],
     'social'    => ['title' => 'Social Media', 'about' => 'Fake accounts and viral lies'],
     'food'      => ['title' => 'Food', 'about' => 'Secret recipes and bad oysters'],
@@ -28,7 +27,7 @@ const FIELDS = [
     'comedy'    => ['title' => 'Comedy', 'about' => 'Very serious investigations of very silly crimes'],
     'history'   => ['title' => 'History', 'about' => 'From ancient Ur to the Cold War'],
 ];
-/** Some fields have chapters, each with its own drawing. In every other field the field is the chapter. */
+/** Only fields that are large or have several worlds need chapters. In every other field the field is the chapter. */
 const CHAPTERS = [
     'crime' => [
         'breakins'  => ['title' => 'Break-ins', 'about' => 'Ladders, keys and quiet dogs'],
@@ -44,35 +43,20 @@ const CHAPTERS = [
         'traitors' => ['title' => 'The Enemy Inside', 'about' => 'Colleagues with a second plan'],
         'masks'    => ['title' => 'Behind the Mask', 'about' => 'Every hidden name has habits'],
     ],
-    'money' => [
-        'bills'    => ['title' => 'Bills and Receipts', 'about' => 'Paper that tells stories'],
-        'payroll'  => ['title' => 'Hands in the Till', 'about' => 'Trusted people and small helpings'],
-        'bigmoney' => ['title' => 'Big Money', 'about' => 'Banks, shares and golden promises'],
+    'fantasy' => [
+        'dragons' => ['title' => 'Dragons and Treasure', 'about' => 'Hot eggs, false heroes and one missing coin'],
+        'magic'   => ['title' => 'The Academy of Magic', 'about' => 'Wands, potions and an invisible guest'],
+        'kingdom' => ['title' => 'In the Kingdom', 'about' => 'Trolls, knights and a very round table'],
     ],
-    'business' => [
-        'customers' => ['title' => 'Shops and Customers', 'about' => 'Who buys, who leaves, who pretends'],
-        'warehouse' => ['title' => 'Warehouse and Road', 'about' => 'What came in, and what went missing'],
-        'office'    => ['title' => 'Behind the Office Door', 'about' => 'Bonuses, secrets and strange owners'],
+    'scifi' => [
+        'androids'  => ['title' => 'Among Machines', 'about' => 'Who has a heartbeat, and who has a battery?'],
+        'colony'    => ['title' => 'The Colony', 'about' => 'Little air, less water, one tomato'],
+        'starships' => ['title' => 'Lost Ships', 'about' => 'Holes in the watch book and a postcard from nowhere'],
     ],
-    'medicine' => [
-        'outbreaks' => ['title' => 'Outbreaks', 'about' => 'Who was the first, and what was in the pie?'],
-        'hospital'  => ['title' => 'Beds, Queues and Paperwork', 'about' => 'Hospitals run on lists'],
-        'pharmacy'  => ['title' => 'Laboratory and Pharmacy', 'about' => 'Every pill and every label counts'],
-    ],
-    'science' => [
-        'laboratory' => ['title' => 'In the Laboratory', 'about' => 'Numbers that are too good, too smooth or too similar'],
-        'digs'       => ['title' => 'Digs and Discoveries', 'about' => 'Old bones, old wood and young lies'],
-        'papers'     => ['title' => 'Papers and Prizes', 'about' => 'Fame is a strong motive'],
-    ],
-    'space' => [
-        'mission' => ['title' => 'Mission Control', 'about' => 'Forty screens, and one of them is lying'],
-        'crew'    => ['title' => 'Life on Board', 'about' => 'Small rooms, long months, big secrets'],
-        'sky'     => ['title' => 'Telescopes and Satellites', 'about' => 'Something up there does not belong there'],
-    ],
-    'nature' => [
-        'animals' => ['title' => 'Animals and Their Enemies', 'about' => 'Collars, rings and very suspicious pigeons'],
-        'forest'  => ['title' => 'Forest and Field', 'about' => 'Every tree has a number'],
-        'water'   => ['title' => 'Rivers and Seas', 'about' => 'What lies below, and who throws it in'],
+    'horror' => [
+        'hotel'     => ['title' => 'Hotel Blackwater', 'about' => 'Room 13, a cold lamp and one step too many'],
+        'graveyard' => ['title' => 'Ravensmoor', 'about' => 'A village that sleeps badly'],
+        'things'    => ['title' => 'Things That Move', 'about' => 'Dolls, mirrors and a very old radio'],
     ],
     'history' => [
         'cities'     => ['title' => 'First Cities', 'about' => '2100 to 1100 BC'],

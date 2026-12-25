@@ -1057,108 +1057,12 @@ a:hover {
   background-image: url("../../assets/chapters/masks-night.svg");
 }
 
-[data-chapter="bills"] .chapter-drawing {
-  background-image: url("../../assets/chapters/bills.svg");
-}
-
-:root[data-theme="night"] [data-chapter="bills"] .chapter-drawing {
-  background-image: url("../../assets/chapters/bills-night.svg");
-}
-
-[data-chapter="payroll"] .chapter-drawing {
-  background-image: url("../../assets/chapters/payroll.svg");
-}
-
-:root[data-theme="night"] [data-chapter="payroll"] .chapter-drawing {
-  background-image: url("../../assets/chapters/payroll-night.svg");
-}
-
-[data-chapter="bigmoney"] .chapter-drawing {
-  background-image: url("../../assets/chapters/bigmoney.svg");
-}
-
-:root[data-theme="night"] [data-chapter="bigmoney"] .chapter-drawing {
-  background-image: url("../../assets/chapters/bigmoney-night.svg");
-}
-
-[data-chapter="customers"] .chapter-drawing {
-  background-image: url("../../assets/chapters/customers.svg");
-}
-
-:root[data-theme="night"] [data-chapter="customers"] .chapter-drawing {
-  background-image: url("../../assets/chapters/customers-night.svg");
-}
-
-[data-chapter="warehouse"] .chapter-drawing {
-  background-image: url("../../assets/chapters/warehouse.svg");
-}
-
-:root[data-theme="night"] [data-chapter="warehouse"] .chapter-drawing {
-  background-image: url("../../assets/chapters/warehouse-night.svg");
-}
-
-[data-chapter="office"] .chapter-drawing {
-  background-image: url("../../assets/chapters/office.svg");
-}
-
-:root[data-theme="night"] [data-chapter="office"] .chapter-drawing {
-  background-image: url("../../assets/chapters/office-night.svg");
-}
-
-[data-chapter="outbreaks"] .chapter-drawing {
-  background-image: url("../../assets/chapters/outbreaks.svg");
-}
-
-:root[data-theme="night"] [data-chapter="outbreaks"] .chapter-drawing {
-  background-image: url("../../assets/chapters/outbreaks-night.svg");
-}
-
-[data-chapter="hospital"] .chapter-drawing {
-  background-image: url("../../assets/chapters/hospital.svg");
-}
-
-:root[data-theme="night"] [data-chapter="hospital"] .chapter-drawing {
-  background-image: url("../../assets/chapters/hospital-night.svg");
-}
-
-[data-chapter="pharmacy"] .chapter-drawing {
-  background-image: url("../../assets/chapters/pharmacy.svg");
-}
-
-:root[data-theme="night"] [data-chapter="pharmacy"] .chapter-drawing {
-  background-image: url("../../assets/chapters/pharmacy-night.svg");
-}
-
 [data-chapter="medicine"] .chapter-drawing {
   background-image: url("../../assets/chapters/medicine.svg");
 }
 
 :root[data-theme="night"] [data-chapter="medicine"] .chapter-drawing {
   background-image: url("../../assets/chapters/medicine-night.svg");
-}
-
-[data-chapter="laboratory"] .chapter-drawing {
-  background-image: url("../../assets/chapters/laboratory.svg");
-}
-
-:root[data-theme="night"] [data-chapter="laboratory"] .chapter-drawing {
-  background-image: url("../../assets/chapters/laboratory-night.svg");
-}
-
-[data-chapter="digs"] .chapter-drawing {
-  background-image: url("../../assets/chapters/digs.svg");
-}
-
-:root[data-theme="night"] [data-chapter="digs"] .chapter-drawing {
-  background-image: url("../../assets/chapters/digs-night.svg");
-}
-
-[data-chapter="papers"] .chapter-drawing {
-  background-image: url("../../assets/chapters/papers.svg");
-}
-
-:root[data-theme="night"] [data-chapter="papers"] .chapter-drawing {
-  background-image: url("../../assets/chapters/papers-night.svg");
 }
 
 [data-chapter="science"] .chapter-drawing {
@@ -1169,60 +1073,12 @@ a:hover {
   background-image: url("../../assets/chapters/science-night.svg");
 }
 
-[data-chapter="mission"] .chapter-drawing {
-  background-image: url("../../assets/chapters/mission.svg");
-}
-
-:root[data-theme="night"] [data-chapter="mission"] .chapter-drawing {
-  background-image: url("../../assets/chapters/mission-night.svg");
-}
-
-[data-chapter="crew"] .chapter-drawing {
-  background-image: url("../../assets/chapters/crew.svg");
-}
-
-:root[data-theme="night"] [data-chapter="crew"] .chapter-drawing {
-  background-image: url("../../assets/chapters/crew-night.svg");
-}
-
-[data-chapter="sky"] .chapter-drawing {
-  background-image: url("../../assets/chapters/sky.svg");
-}
-
-:root[data-theme="night"] [data-chapter="sky"] .chapter-drawing {
-  background-image: url("../../assets/chapters/sky-night.svg");
-}
-
 [data-chapter="space"] .chapter-drawing {
   background-image: url("../../assets/chapters/space.svg");
 }
 
 :root[data-theme="night"] [data-chapter="space"] .chapter-drawing {
   background-image: url("../../assets/chapters/space-night.svg");
-}
-
-[data-chapter="animals"] .chapter-drawing {
-  background-image: url("../../assets/chapters/animals.svg");
-}
-
-:root[data-theme="night"] [data-chapter="animals"] .chapter-drawing {
-  background-image: url("../../assets/chapters/animals-night.svg");
-}
-
-[data-chapter="forest"] .chapter-drawing {
-  background-image: url("../../assets/chapters/forest.svg");
-}
-
-:root[data-theme="night"] [data-chapter="forest"] .chapter-drawing {
-  background-image: url("../../assets/chapters/forest-night.svg");
-}
-
-[data-chapter="water"] .chapter-drawing {
-  background-image: url("../../assets/chapters/water.svg");
-}
-
-:root[data-theme="night"] [data-chapter="water"] .chapter-drawing {
-  background-image: url("../../assets/chapters/water-night.svg");
 }
 
 [data-chapter="nature"] .chapter-drawing {
@@ -1247,14 +1103,6 @@ a:hover {
 
 :root[data-theme="night"] [data-chapter="games"] .chapter-drawing {
   background-image: url("../../assets/chapters/games-night.svg");
-}
-
-[data-chapter="culture"] .chapter-drawing {
-  background-image: url("../../assets/chapters/culture.svg");
-}
-
-:root[data-theme="night"] [data-chapter="culture"] .chapter-drawing {
-  background-image: url("../../assets/chapters/culture-night.svg");
 }
 
 [data-chapter="transport"] .chapter-drawing {
@@ -1289,6 +1137,30 @@ a:hover {
   background-image: url("../../assets/chapters/everyday-night.svg");
 }
 
+[data-chapter="dragons"] .chapter-drawing {
+  background-image: url("../../assets/chapters/dragons.svg");
+}
+
+:root[data-theme="night"] [data-chapter="dragons"] .chapter-drawing {
+  background-image: url("../../assets/chapters/dragons-night.svg");
+}
+
+[data-chapter="magic"] .chapter-drawing {
+  background-image: url("../../assets/chapters/magic.svg");
+}
+
+:root[data-theme="night"] [data-chapter="magic"] .chapter-drawing {
+  background-image: url("../../assets/chapters/magic-night.svg");
+}
+
+[data-chapter="kingdom"] .chapter-drawing {
+  background-image: url("../../assets/chapters/kingdom.svg");
+}
+
+:root[data-theme="night"] [data-chapter="kingdom"] .chapter-drawing {
+  background-image: url("../../assets/chapters/kingdom-night.svg");
+}
+
 [data-chapter="fantasy"] .chapter-drawing {
   background-image: url("../../assets/chapters/fantasy.svg");
 }
@@ -1297,12 +1169,60 @@ a:hover {
   background-image: url("../../assets/chapters/fantasy-night.svg");
 }
 
+[data-chapter="androids"] .chapter-drawing {
+  background-image: url("../../assets/chapters/androids.svg");
+}
+
+:root[data-theme="night"] [data-chapter="androids"] .chapter-drawing {
+  background-image: url("../../assets/chapters/androids-night.svg");
+}
+
+[data-chapter="colony"] .chapter-drawing {
+  background-image: url("../../assets/chapters/colony.svg");
+}
+
+:root[data-theme="night"] [data-chapter="colony"] .chapter-drawing {
+  background-image: url("../../assets/chapters/colony-night.svg");
+}
+
+[data-chapter="starships"] .chapter-drawing {
+  background-image: url("../../assets/chapters/starships.svg");
+}
+
+:root[data-theme="night"] [data-chapter="starships"] .chapter-drawing {
+  background-image: url("../../assets/chapters/starships-night.svg");
+}
+
 [data-chapter="scifi"] .chapter-drawing {
   background-image: url("../../assets/chapters/scifi.svg");
 }
 
 :root[data-theme="night"] [data-chapter="scifi"] .chapter-drawing {
   background-image: url("../../assets/chapters/scifi-night.svg");
+}
+
+[data-chapter="hotel"] .chapter-drawing {
+  background-image: url("../../assets/chapters/hotel.svg");
+}
+
+:root[data-theme="night"] [data-chapter="hotel"] .chapter-drawing {
+  background-image: url("../../assets/chapters/hotel-night.svg");
+}
+
+[data-chapter="graveyard"] .chapter-drawing {
+  background-image: url("../../assets/chapters/graveyard.svg");
+}
+
+:root[data-theme="night"] [data-chapter="graveyard"] .chapter-drawing {
+  background-image: url("../../assets/chapters/graveyard-night.svg");
+}
+
+[data-chapter="things"] .chapter-drawing {
+  background-image: url("../../assets/chapters/things.svg");
+}
+
+:root[data-theme="night"] [data-chapter="things"] .chapter-drawing {
+  background-image: url("../../assets/chapters/things-night.svg");
 }
 
 [data-chapter="horror"] .chapter-drawing {
