@@ -1,98 +1,47 @@
-# TASK.md — SQL Detective Game delivery plan
+# Team plan
 
-## Project window
+Every member owns features from the page to the database, and reviews another
+member's work. The team designs and directs the work together, with Claude Code
+writing much of the code.
 
-The project is built and pushed over one month.
+## Ownership
 
-| Phase             | Dates                    | Duration |
-| ----------------- | ------------------------ | -------- |
-| Frontend delivery | 2026-11-02 → 2026-11-15 | 2 weeks  |
-| Backend delivery  | 2026-11-16 → 2026-11-29 | 2 weeks  |
-| Final push        | 2026-11-30              | 1 day    |
-
-## Team
-
-| Member                | GitHub username              |
-| --------------------- | ---------------------------- |
-| Achraf Ounis          | @achraf-ounis                |
-| Mohamed Redha Cherifi | @cherifi-Mohamed8            |
-| Abdelkhalek Chetouane | @chetouaneabdelkhalek-source |
-| Zakaria Mazouzi       | @zakaria-mazouzi0            |
+| Member | Frontend | Backend | Reviewed by |
+|---|---|---|---|
+| Achraf Ounis (@achraf-ounis) | `pages/home`, `login`, `register`, `verify`, `reset`, `privacy`, `shared/session.js` | `api/auth/*`, `core/accounts.php`, `google.php`, `mail.php`, `session.php`, `guest_merge.php`, `rate_limit.php`, `docs/mailer.gs` | Mohamed |
+| Mohamed Redha Cherifi (@cherifi-Mohamed8) | `pages/cases`, `case-detail`, `match`, `shared/sql-view.js`, `workers/*` | `api/cases/*`, `api/versus/state, query, answer, leave`, `core/sandbox.php`, `sandbox/run.php`, `answers.php`, `scoring.php`, `cases.php` | Zakaria |
+| Zakaria Mazouzi (@zakaria-mazouzi0) | `pages/versus`, `leaderboard`, `me`, `shared/api.js`, `versus.js` | `api/versus/lobby, queue, challenge, join`, `leaderboard.php`, `profile.php`, `core/versus.php`, `ranking.php`, `http.php` | Abdelkhalek |
+| Abdelkhalek Chetouane (@chetouaneabdelkhalek-source) | `pages/admin`, `shared/theme.js`, `docs/DESIGN.md`, drawings | `api/admin/*`, `bin/*`, `database/*`, `core/db.php`, `case_upload.php`, `case_definition.php`, `Dockerfile`, `deploy/*`, `render.yaml` | Achraf |
 
 ## Rules
 
-- One collaborator owns a page, one different collaborator reviews it.
-- Every page has its own HTML, CSS and JS file in its own folder. No shared CSS between pages.
-- Shared JavaScript is limited to the API client and the sample data used by the figure.
-- The owner builds the frontend in the first two weeks and the backend in the last two weeks.
-- The reviewer reviews each delivery and records the review date.
-- Every operation (frontend push, backend push, review) has a due date.
-- A page is done only when the frontend, backend, and review dates are all present.
-- Stack: HTML, CSS, JavaScript for the frontend; PHP (XAMPP/Apache) for the backend; MySQL for the database.
-- The frontend and backend stay in separate folders.
-- The frontend figure must render with sample data when the backend is absent.
-- Case files stay in `backend/storage/case-files/` and are never copied into `frontend/`.
-- No React, no Vite build step, and no `.ts`/`.tsx` files.
+- HTML, CSS, JavaScript, PHP and MySQL only. No framework, no build step, no TypeScript.
+- Each page has its own HTML, CSS and JS file. Pages share no stylesheet; the
+  common theme block is copied from `docs/DESIGN.md` and checked by a test.
+- Shared JavaScript is limited to `api.js`, `session.js`, `theme.js`,
+  `sql-view.js`, `versus.js` and the SQL engine.
+- Answers, hints and solutions never appear in `frontend/`.
+- SQL values are always passed as parameters, never joined into the query.
+- The owner edits their own files. Changes to someone else's go through them.
+- Work is done when the tests pass and the reviewer has signed it off below.
 
-## Folder layout
+## Status
 
-```text
-SQL-Detective-Game2/
-├── frontend/
-│   ├── index.html                 redirects to pages/home/home.html
-│   ├── pages/
-│   │   ├── home/                  home.html, home.css, home.js
-│   │   ├── login/                 login.html, login.css, login.js
-│   │   ├── register/              register.html, register.css, register.js
-│   │   ├── cases/                 cases.html, cases.css, cases.js
-│   │   ├── case-detail/           case-detail.html, case-detail.css, case-detail.js
-│   │   ├── leaderboard/           leaderboard.html, leaderboard.css, leaderboard.js
-│   │   ├── me/                    me.html, me.css, me.js
-│   │   └── admin/                 admin.html, admin.css, admin.js
-│   ├── shared/
-│   │   ├── api.js                 backend probe and fetch wrapper
-│   │   └── demo-data.js           sample cases, leaderboard, profile, admin stats
-│   ├── vendor/                    sql-wasm.js, sql-wasm.wasm
-│   └── workers/                   sql.worker.js
-├── backend/
-│   ├── index.php                  API front controller
-│   ├── src/                       routes and domain logic
-│   ├── scripts/                   migrate.php, import.php
-│   ├── database/                  schema.sql, site-data.json
-│   └── storage/                   case files and runtime storage
-├── IDEA.md
-├── README.md
-└── TASK.md
-```
+| Feature | Owner | Built | Reviewed |
+|---|---|---|---|
+| Accounts, home | Achraf | yes | |
+| Google sign-in, emails, password reset | Achraf | yes, real Google and Gmail not tried yet | |
+| Case list, case workspace | Mohamed | yes | |
+| Multiplayer match and sandbox | Mohamed | yes | |
+| Leaderboard, profile | Zakaria | yes | |
+| Multiplayer lobby, matchmaking, rating | Zakaria | yes | |
+| Admin, database | Abdelkhalek | yes | |
+| Online: TiDB Cloud and Render | Abdelkhalek | prepared, see `docs/DEPLOY.md` | |
 
-## Pages
+## Next version: new cases
 
-Each row is one page with its own HTML, CSS and JS. The owner is the only person who edits that folder.
-
-| Page           | Files                              | Collaborator                   | Reviewer                      | Frontend due | Backend due | Review due | Status      |
-| -------------- | ---------------------------------- | ------------------------------ | ----------------------------- | ------------ | ----------- | ---------- | ----------- |
-| Home           | `pages/home/`                      | @achraf-ounis                  | @cherifi-Mohamed8             | 2026-11-06   | 2026-11-20  | 2026-11-22 | Not started |
-| Login          | `pages/login/`                     | @achraf-ounis                  | @cherifi-Mohamed8             | 2026-11-07   | 2026-11-21  | 2026-11-23 | Not started |
-| Register       | `pages/register/`                  | @achraf-ounis                  | @cherifi-Mohamed8             | 2026-11-08   | 2026-11-22  | 2026-11-24 | Not started |
-| Case list      | `pages/cases/`                     | @cherifi-Mohamed8              | @zakaria-mazouzi0             | 2026-11-09   | 2026-11-23  | 2026-11-25 | Finished |
-| Case workspace | `pages/case-detail/`               | @cherifi-Mohamed8              | @zakaria-mazouzi0             | 2026-11-12   | 2026-11-26  | 2026-11-28 | Finished |
-| Leaderboard    | `pages/leaderboard/`               | @zakaria-mazouzi0              | @chetouaneabdelkhalek-source  | 2026-11-10   | 2026-11-24  | 2026-11-26 | Frontend pushed 2026-11-30 |
-| Profile        | `pages/me/`                        | @zakaria-mazouzi0              | @chetouaneabdelkhalek-source  | 2026-11-11   | 2026-11-25  | 2026-11-27 | Frontend pushed 2026-11-28 |
-| Admin sandbox  | `pages/admin/`                     | @chetouaneabdelkhalek-source   | @achraf-ounis                 | 2026-11-14   | 2026-11-28  | 2026-11-29 | Frontend pushed 2026-11-27 |
-
-## Shared files
-
-| File                                | Collaborator                 | Reviewer                      |
-| ----------------------------------- | ---------------------------- | ----------------------------- |
-| `frontend/index.html`               | @achraf-ounis                | @cherifi-Mohamed8             |
-| `frontend/shared/api.js`            | @zakaria-mazouzi0            | @chetouaneabdelkhalek-source  |
-| `frontend/shared/demo-data.js`      | @zakaria-mazouzi0            | @chetouaneabdelkhalek-source  |
-| `frontend/workers/sql.worker.js`    | @cherifi-Mohamed8            | @zakaria-mazouzi0             |
-| `frontend/vendor/`                  | @cherifi-Mohamed8            | @zakaria-mazouzi0             |
-
-## Completion contract
-
-1. Owner pushes the page frontend and writes **frontend pushed <date>**.
-2. Owner pushes the page backend and writes **backend pushed <date>**.
-3. Reviewer checks both deliveries and writes **reviewed <date>**.
-4. Only then the status becomes **Done**.
+The four single-player cases are worth 800 points together, and multiplayer opens at 1000.
+It stays closed for players until there are more cases. Plan clearly more than 1000
+points, because hints and wrong answers cost some. Multiplayer has one test case; each pair
+of players can meet it once in a ranked match, so it needs its own new cases too.
+Cases are added on the admin page, with the mode "Single player" or "Multiplayer".

@@ -1,139 +1,139 @@
-# SQL Detective Game
+# SQL Detective
 
-A detective-style SQL puzzle. Players read a case, inspect a small SQLite database
-schema, write queries, and submit the answer. The PHP API owns identity, sessions,
-time, hints, answers and scoring.
+A detective game for learning SQL. The player reads a case, queries its small
+database, and submits the answer. In single player the score counts; in
+multiplayer the first correct answer wins.
 
-The project is split into two independent folders:
+Plain HTML, CSS, JavaScript, PHP and MySQL. No framework and no build step.
 
-- `frontend/` — a multi-page static site: one HTML, one CSS and one JS file per page.
-- `backend/` — a PHP 8 front controller plus MySQL, served by XAMPP/Apache.
+## Install with XAMPP
 
-There is no React, no Vite, and no npm build step. Open the HTML pages directly through
-Apache; each page imports only its own CSS/JS and the shared API client.
+You need Apache, PHP 8.1 or newer with `pdo_mysql` and `sqlite3`, and MariaDB
+10.4 or newer. Multiplayer needs Linux: Windows cannot limit a process the way it
+does. On Windows, `sqlite3` may have to be enabled in `php.ini` (`extension=sqlite3`).
 
-## Stack
+1. Put the project in XAMPP's `htdocs` folder and start Apache and MySQL
+   (Linux: `sudo /opt/lampp/lampp start`).
+2. Copy `backend/config.example.php` to `backend/config.php` and set the database
+   login. The example matches a default XAMPP.
+3. Create the tables and add the five cases. On Linux use `/opt/lampp/bin/php`,
+   on Windows `C:\xampp\php\php.exe`:
 
-| Layer      | Choice                                                              |
-| ---------- | ------------------------------------------------------------------- |
-| Web server | Apache 2.4 (XAMPP) with `mod_rewrite`                               |
-| Frontend   | HTML, CSS, JavaScript (ES modules), one folder per page             |
-| Backend    | PHP 8.2, no framework, front controller (`backend/index.php`)        |
-| Database   | MariaDB / MySQL (`sql_detective`), accessed with PDO                 |
-| Case files | SQLite databases kept in `backend/storage/case-files/`               |
-| Browser DB | sql.js in a Web Worker, 3 s query budget, 500-row cap                |
+   ```bash
+   php backend/bin/migrate.php
+   php backend/bin/seed.php          # add --demo for demo accounts and scores
+   ```
 
-## Folder layout
+4. Open `http://localhost/SQL-Detective-Game2/frontend/`.
+
+**Administrators:** register on the site, then run
+`php backend/bin/make-admin.php <username>`.
+
+**Demo accounts** (`--demo`) use `<username>@example.com` and the public password
+`detective123`, for example `demo-admin` and `demo-partner`, two administrators to try multiplayer in two browsers.
+Never create them on a public server.
+
+**Emails** need a mail account, so on your computer their links are written to the
+PHP error log instead (`/opt/lampp/logs/error_log`).
+
+**Online:** see `docs/DEPLOY.md`.
+
+Both scripts can be run again safely, also to upgrade from version 1. `migrate.php` also removes expired sessions
+and the guests that belonged to them, so run it now and then.
+
+## Folders
 
 ```text
-SQL-Detective-Game2/
-├── frontend/
-│   ├── index.html                 redirects to pages/home/home.html
-│   ├── pages/
-│   │   ├── home/                  home.html, home.css, home.js
-│   │   ├── login/                 login.html, login.css, login.js
-│   │   ├── register/              register.html, register.css, register.js
-│   │   ├── cases/                 cases.html, cases.css, cases.js
-│   │   ├── case-detail/           case-detail.html, case-detail.css, case-detail.js
-│   │   ├── leaderboard/           leaderboard.html, leaderboard.css, leaderboard.js
-│   │   ├── me/                    me.html, me.css, me.js
-│   │   └── admin/                 admin.html, admin.css, admin.js
-│   ├── shared/
-│   │   ├── api.js                 backend probe and fetch wrapper
-│   │   └── demo-data.js           sample cases, leaderboard, profile, admin stats
-│   ├── vendor/                    sql-wasm.js, sql-wasm.wasm
-│   └── workers/                   sql.worker.js
-├── backend/
-│   ├── index.php                  headers, CORS, session, routing
-│   ├── .htaccess                  routes /api requests to index.php
-│   ├── .env                       local configuration and secrets
-│   ├── src/                       helpers, domain, routes, router
-│   ├── scripts/                   migrate.php, import.php
-│   ├── database/                  schema.sql, site-data.json
-│   └── storage/                   case-files/, ratelimit/, tmp/
-├── IDEA.md
-├── README.md
-└── TASK.md
+frontend/
+  pages/<page>/       one folder per page: its own html, css and js
+  shared/api.js       every request to the backend
+  shared/session.js   account area of the header, redirects after sign-in
+  shared/theme.js     night mode, remembered in the browser
+  shared/sql-view.js  editor, tables, results and history of a case
+  shared/versus.js    small pieces of the multiplayer pages
+  workers/            SQL engine: sql.js in a worker, with a 3 second limit
+  vendor/, assets/    sql.js, fonts, icon and drawings
+backend/
+  api/                one file per endpoint, the only public folder
+  core/               shared functions
+  sandbox/run.php     runs one multiplayer query in a limited process
+  bin/                command line scripts
+  database/           numbered migrations and the original cases
+deploy/, Dockerfile   the online server
+docs/                 design rules, how to go online, the email script
+tests/
 ```
 
-## Requirements
+## How it works
 
-- XAMPP at `/opt/lampp` (Apache, PHP 8.2+, MariaDB/MySQL)
-- PHP extensions: `pdo_mysql`, `sqlite3`, `mbstring`, `intl`, `json`, `openssl`
-- `sqlite3` CLI for the admin sandbox (`/usr/bin/sqlite3`)
+- **Case files** are stored in the database. The server keeps copies in its
+  temporary folder and makes them again when they are gone.
+- **Single player** runs in the browser on a copy of the case, so players can
+  never touch the MySQL database.
+- **Multiplayer** runs on the server. Each player has a private copy, and each query runs
+  in its own PHP process without passwords, without other files, and with limits
+  on time, memory, size and rows (`core/sandbox.php`, `sandbox/run.php`).
+- **Matches.** Both pages ask `versus/state.php` every 2 seconds. The database
+  clock decides who was first. There is no background job: the next request ends a
+  match whose time is up or whose player is gone.
+- **Multiplayer is locked** below 1000 single-player points (`VERSUS_MIN_SCORE`) and needs
+  a confirmed email. Ranked matches use a case neither player has met.
+- **Rating** works like in chess: everyone starts at 1000. Matches with a friend or
+  an administrator do not count.
+- **Accounts** use a password or Google. Emails are sent after the answer, so
+  "forgot password" takes equally long for known and unknown addresses.
+- **Answers and hints** stay on the server. A hint is sent once it is paid for.
+- **Score.** Easy 100, medium 200, hard 300 points. Each hint costs 10% and each
+  wrong answer 5%, down to 40% at the lowest. Ties go to fewer wrong
+  answers, then to whoever got there first. Time does not count.
+- **Case numbers** (001, 002, ...) are given once and never change. The cases page
+  finds a case by name or by number, and Enter opens it.
+- **Guests** can play right away. Opening a case creates a guest whose progress
+  moves into the account when they register or sign in.
+- **Publishing.** New cases are drafts. A case can be published once its solution
+  query returns an accepted answer. Played cases are archived instead of deleted,
+  so scores stay correct.
 
-## Quick start
+## API
 
-1. Start XAMPP:
+Every path starts with `backend/api/`. Writes are `POST` with JSON and need the
+`X-Requested-With: sql-detective` header. Errors look like
+`{ "error": { "code", "message", "fields"? } }`.
 
-   ```bash
-   sudo /opt/lampp/lampp start
-   ```
+| Endpoint | Purpose |
+|---|---|
+| `GET auth/session.php` | the current user, or null |
+| `POST auth/register.php`, `login.php`, `logout.php` | accounts |
+| `POST auth/verify.php`, `verify-send.php` | confirm the email, send the link again |
+| `POST auth/reset-request.php`, `reset.php` | forgot password |
+| `GET auth/google-start.php`, `google-callback.php`, `google-finish.php` | sign in with Google |
+| `GET cases/list.php` | published cases with own progress |
+| `POST cases/open.php` | start or resume a case |
+| `GET cases/file.php?slug=` | the SQLite file |
+| `POST cases/hint.php`, `cases/answer.php` | next hint, submit an answer |
+| `GET leaderboard.php`, `profile.php` | both rankings, own cases and matches |
+| `GET versus/lobby.php` | access, rating and recent matches |
+| `POST versus/queue.php`, `challenge.php`, `join.php` | find an opponent, invite a friend, accept |
+| `POST versus/state.php` | the match as this player may see it |
+| `POST versus/query.php`, `answer.php`, `leave.php` | run SQL, answer, give up |
+| `GET admin/cases.php`, `admin/stats.php` | administration data |
+| `POST admin/case-save.php` | create or edit (multipart form) |
+| `POST admin/case-verify.php`, `case-status.php`, `case-delete.php` | test, publish, archive, delete |
 
-2. Create the database and tables:
+## Tests
 
-   ```bash
-   /opt/lampp/bin/php backend/scripts/migrate.php
-   ```
+```bash
+php tests/unit.php          # answers, scoring and the solutions
+php tests/check-theme.php   # every page uses the theme of docs/DESIGN.md
+php tests/sandbox.php       # attacks the multiplayer sandbox
 
-3. Import the starter data:
-
-   ```bash
-   /opt/lampp/bin/php backend/scripts/import.php
-   ```
-
-4. Open the game:
-
-   - Entry: `http://localhost/SQL-Detective-Game2/frontend/index.html`
-   - Home: `http://localhost/SQL-Detective-Game2/frontend/pages/home/home.html`
-   - API health: `http://localhost/SQL-Detective-Game2/backend/api/health`
-
-The admin email and password are read from `backend/.env` (`ADMIN_EMAIL`,
-`ADMIN_PASSWORD`) by the import script. To create a player account, use the register
-page.
-
-## Figure mode (frontend without the backend)
-
-The frontend is designed to be reviewable before the backend is running. On load, each
-page asks the shared API client to probe `/api/health` once:
-
-- If the backend answers, the page calls the real API.
-- If it does not answer, the page renders the sample data from `frontend/shared/demo-data.js`.
-
-This means every page can be opened as a working figure without PHP or MySQL. The
-sample data is presentation-only: **case files are never copied into the frontend**.
-The SQLite files stay in `backend/storage/case-files/`.
-
-In figure mode the SQL console shows the sample query result. Live query execution and
-answer validation start working when the backend is connected.
-
-## Live mode (frontend + backend)
-
-- Login and register use the PHP session cookie.
-- The case list loads `GET /api/cases`.
-- The case workspace loads `GET /api/cases/:id`, then downloads the SQLite bytes from
-  `GET /api/cases/:id/file` and runs queries in `frontend/workers/sql.worker.js`.
-- Hints use `POST /api/cases/:id/hint`.
-- Answers use `POST /api/cases/:id/answer`.
-- The profile uses `GET /api/me`.
-- The leaderboard uses `GET /api/leaderboard`.
-- The admin sandbox uses `GET /api/admin/stats` and `POST /api/admin/cases`.
-
-## Configuration
-
-`frontend/shared/api.js` derives the backend URL relative to itself:
-
-```js
-const API_BASE = new URL("../../backend/", import.meta.url);
+# With a test database:
+export SQLDG_CONFIG=/path/config.php
+php tests/api.php http://localhost/SQL-Detective-Game2
+php tests/versus.php http://localhost/SQL-Detective-Game2
+php tests/accounts.php http://localhost/SQL-Detective-Game2   # settings: see the file
+php tests/load.php http://localhost/SQL-Detective-Game2       # how many matches fit
 ```
 
-That keeps the default XAMPP path working without configuration. If the frontend and
-backend are deployed to unrelated hosts, change `API_BASE` in that one file.
-
-## Notes
-
-- No `.ts` or `.tsx` files: all frontend source is JavaScript (`.js`).
-- No page imports another page's CSS or JS.
-- `backend/.env` is gitignored. Never commit secrets.
-- The admin sandbox uploads `.sqlite` or `.csv` case files; the backend validates them
-  before storing them in `backend/storage/case-files/`.
+These change data, so they refuse to run unless `db_name` ends in `_test`.
+Apache must use that same configuration: set `SQLDG_CONFIG` for Apache too.
