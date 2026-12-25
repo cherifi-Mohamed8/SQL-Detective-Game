@@ -64,6 +64,16 @@ docs/                 design rules, how to go online, the email script
 tests/
 ```
 
+## Files kept off GitHub
+
+This repository is public, so the files that contain case answers are not in it.
+Ask a team member for them before installing, and put them in the same places:
+
+- `backend/database/seed/cases.json` and the multiplayer case in `seed/files/`
+- `tests/unit.php`, `api.php`, `versus.php` and `accounts.php`
+
+`.gitignore` keeps them from being added by accident.
+
 ## How it works
 
 - **Case files** are stored in the database. The server keeps copies in its

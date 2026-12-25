@@ -3,8 +3,8 @@
 Everything here is free. The site runs on Render, the database on TiDB Cloud,
 and emails are sent by a Gmail account made for the game.
 
-**Passwords and keys** go only into Render's settings page and, for step 6, into
-a file outside the project. Never into git, a chat or a screenshot.
+**Passwords and keys** go only into Render's settings page and, for steps 1, 2
+and 6, into a file outside the project. Never into git, a chat or a screenshot.
 
 The buttons on these websites change their names now and then. The settings stay.
 
@@ -13,13 +13,24 @@ The buttons on these websites change their names now and then. The settings stay
 1. Create an account at https://tidbcloud.com and create a **Starter** instance
    in Frankfurt. Set the monthly spending limit to 0.
 2. Open **Connect**, choose the public endpoint, and generate a password.
-3. Keep the host, the user (it looks like `abc123.root`) and the password for step 3.
+3. On your computer, copy `backend/config.example.php` to a file **outside the
+   project**, for example `~/sql-detective-online.php`, and fill in the host, the
+   user (it looks like `abc123.root`) and the password. Set `db_port` to 4000 and
+   `db_ca` to `/etc/ssl/certs/ca-certificates.crt`.
 
-## 2. Code: a private GitHub repository
+## 2. Load the cases
 
-It must be **private**: `backend/database/seed/cases.json` contains the answers.
-The old history contains passwords and an email address, so the repository starts
-with a new history.
+The code on GitHub is public, so the files with the answers are not in it (see
+"Files kept off GitHub" in the README). Load the cases from a computer that has
+them. With XAMPP, `php` is `/opt/lampp/bin/php`.
+
+```bash
+export SQLDG_CONFIG=~/sql-detective-online.php
+php backend/bin/migrate.php
+php backend/bin/seed.php
+```
+
+Later cases are added on the site's admin page, so their answers never reach GitHub.
 
 ## 3. Site: Render
 
@@ -28,7 +39,7 @@ with a new history.
 2. Choose **New > Blueprint** and select the repository. Render reads `render.yaml`
    and asks for the database host, user and password from step 1.
 3. When it is live, note the address, for example `https://sql-detective.onrender.com`.
-   Each start creates or updates the tables and adds missing cases by itself.
+   Each start updates the tables by itself.
 
 ## 4. Google sign-in
 
@@ -61,9 +72,7 @@ for password resets.
 
 ## 6. The first administrator
 
-Register on the site. Then, on your computer, copy `backend/config.example.php`
-to a file outside the project, fill in the TiDB values, set `db_port` to 4000 and
-`db_ca` to `/etc/ssl/certs/ca-certificates.crt`, and run:
+Register on the site. Then, on your computer, with the file from step 1:
 
 ```bash
 SQLDG_CONFIG=~/sql-detective-online.php php backend/bin/make-admin.php <username>
