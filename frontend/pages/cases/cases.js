@@ -1,198 +1,99 @@
-// Cases page: bureau mission board.
-// Only admin sessions can see the Admin Sandbox nav link.
-import { isAdmin } from "../../shared/auth.js";
-import { isBackendOnline, API_BASE } from "../../shared/api.js";
-import { demoCases } from "../../shared/demo-data.js";
+import { api } from "../../shared/api.js";
+import { pageUrl, showAccount } from "../../shared/session.js";
 
-const casesList = document.getElementById("cases-list");
-const statusPill = document.getElementById("status-pill");
-const errorEl = document.getElementById("error");
-const modeNote = document.getElementById("mode-note");
-const heroTotal = document.getElementById("hero-total");
-const heroSolved = document.getElementById("hero-solved");
-const heroProgress = document.getElementById("hero-progress");
-const heroClearance = document.getElementById("hero-clearance");
+const filters = document.getElementById("filters");
+const status = document.getElementById("status");
+const retry = document.getElementById("retry");
+const list = document.getElementById("cases");
+const template = document.getElementById("case-card");
 
-const pills = new Set();
-let activeDifficulty = "all";
-let activeStatus = "all";
+let cases = [];
 
-function setError(message) {
-  errorEl.textContent = message;
+function card(item) {
+  const node = template.content.cloneNode(true);
+  node.querySelector("a").href = pageUrl("case-detail", { case: item.slug });
+  node.querySelector(".case-difficulty").textContent = item.difficulty;
+  node.querySelector(".case-number").textContent = item.number;
+  node.querySelector(".case-title").textContent = item.title;
+  node.querySelector(".case-summary").textContent = item.summary;
+  node.querySelector(".case-facts").textContent = `${item.points} points, ${item.tableCount} tables`;
+
+  const progress = node.querySelector(".case-progress");
+  if (item.progress === "solved") {
+    progress.textContent = `Solved, ${item.score}`;
+    progress.classList.add("solved");
+  } else if (item.progress === "open") {
+    progress.textContent = "In progress";
+  }
+  return node;
 }
 
-function setStatusPill(text) {
-  statusPill.textContent = text;
+/** Lower case and without accents, so "marlowe" and "Marlowé" are equal. */
+function plain(text) {
+  return text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
 }
 
-async function initConnection() {
+/** Every typed word must be in the title, in any order. */
+function nameMatches(title, typed) {
+  const words = plain(typed).split(/\s+/).filter(Boolean);
+  return words.every((word) => plain(title).includes(word));
+}
+
+/** "3", "03", "003" and "No. 3" find case 003; "00" finds 001 to 009. */
+function numberMatches(number, typed) {
+  if (typed.trim() === "") return true;
+  const digits = typed.replace(/\D/g, "");
+  return digits !== "" && (Number(number) === Number(digits) || number.startsWith(digits));
+}
+
+function visibleCases() {
+  const difficulty = filters.difficulty.value;
+  return cases.filter(
+    (item) =>
+      (difficulty === "all" || item.difficulty === difficulty) &&
+      !(filters.hideSolved.checked && item.progress === "solved") &&
+      nameMatches(item.title, filters.caseName.value) &&
+      numberMatches(item.number, filters.caseNumber.value),
+  );
+}
+
+function render() {
+  const visible = visibleCases();
+  const searching = filters.caseName.value.trim() !== "" || filters.caseNumber.value.trim() !== "";
+  list.replaceChildren(...visible.map(card));
+  document.getElementById("open").disabled = visible.length !== 1;
+  status.hidden = visible.length > 0 && !searching;
+  if (cases.length === 0) status.textContent = "No cases have been published yet.";
+  else if (visible.length === 0) status.textContent = "No case matches your search and filters.";
+  else if (visible.length === 1) status.textContent = "1 case found.";
+  else status.textContent = `${visible.length} cases found.`;
+}
+
+async function load() {
+  retry.hidden = true;
+  status.hidden = false;
+  status.textContent = "Loading cases…";
   try {
-    const online = await isBackendOnline();
-    modeNote.dataset.mode = online ? "online" : "demo";
-    if (online) {
-      modeNote.textContent = "Live backend data · mission board";
-      return true;
-    } else {
-      modeNote.textContent = "Demo data · mission board";
-      return false;
-    }
+    const data = await api.get("cases/list.php");
+    showAccount(data.user);
+    cases = data.cases;
+    render();
   } catch (error) {
-    modeNote.dataset.mode = "demo";
-    modeNote.textContent = "Demo data · mission board";
-    return false;
+    showAccount(null);
+    status.textContent = `The cases could not be loaded. ${error.message}`;
+    retry.hidden = false;
   }
 }
 
-function escapeHtml(value) {
-  const div = document.createElement("div");
-  div.textContent = String(value ?? "");
-  return div.innerHTML;
-}
-
-function formatCaseRow(row, idx) {
-  const title = escapeHtml(row.title);
-  const difficulty = escapeHtml(row.difficulty || "unknown");
-  const difficultyLabel = difficulty.toUpperCase();
-  const statusText = row.solved ? "Solved & Verified" : "Under Investigation";
-  const statusClass = row.solved ? "solved" : "active";
-
-  return `
-    <article class="case-file" data-id="${escapeHtml(row.id)}" data-difficulty="${escapeHtml(difficulty)}" data-status="${escapeHtml(row.solved ? "solved" : "in_progress")}">
-      <header class="case-file-header">
-        <span class="case-file-id">CASE #${escapeHtml(String(row.id).slice(0, 12))}</span>
-        <span class="case-file-badge" data-difficulty="${escapeHtml(difficulty)}">
-          <span class="material-symbols-outlined icon-14">${difficulty === "easy" ? "arrow_downward" : difficulty === "medium" ? "remove" : difficulty === "hard" ? "arrow_upward" : "help"}</span>
-          ${difficultyLabel}
-        </span>
-        <span class="status-pill status-pill--${statusClass}">${statusText}</span>
-      </header>
-      <div class="case-file-meta">
-        <span class="meta-label">Posted by</span>
-        <span class="meta-value">${escapeHtml(row.author || "Bureau Admin")}</span>
-      </div>
-      <h3 class="case-file-title">${title}</h3>
-      <div class="case-file-stats">
-        <span class="case-stat">
-          <span class="material-symbols-outlined icon-14">score</span>
-          <span class="stat-value">${row.points ?? "—"} pts</span>
-        </span>
-        <span class="case-stat">
-          <span class="material-symbols-outlined icon-14">query_builder</span>
-          <span class="stat-value">${row.tables ?? "—"} tables</span>
-        </span>
-        <span class="case-stat">
-          <span class="material-symbols-outlined icon-14">lightbulb_outline</span>
-          <span class="stat-value">${row.hints ?? "—"} hints</span>
-        </span>
-      </div>
-      <a class="btn btn-primary btn-small" href="../case-detail/case-detail.html?id=${encodeURIComponent(row.id)}">
-        <span class="material-symbols-outlined icon-14">open_in_new</span>
-        Open
-      </a>
-    </article>
-  `;
-}
-
-function renderCases(rows) {
-  if (!rows.length) {
-    casesList.innerHTML = `<p class="empty">No dossiers in the repository yet.</p>`;
-    setStatusPill("No cases in the bureau repository.");
-    return;
-  }
-
-  const html = rows.map((row, idx) => formatCaseRow(row, idx)).join("");
-  casesList.innerHTML = html;
-  setStatusPill(`Showing ${rows.length} of ${rows.length} dossiers.`);
-}
-
-function getFilteredCases() {
-  return demoCases.filter((row) => {
-    if (activeDifficulty !== "all" && (row.difficulty || "").toLowerCase() !== activeDifficulty) {
-      return false;
-    }
-    if (activeStatus === "solved" && !row.solved) {
-      return false;
-    }
-    if (activeStatus === "in_progress" && row.solved) {
-      return false;
-    }
-    if (activeStatus === "unopened" && row.solved) {
-      return false;
-    }
-    return true;
-  });
-}
-
-function updateHero() {
-  const online = modeNote.dataset.mode === "online";
-  const rows = online ? demoCases : demoCases;
-
-  const total = rows.length;
-  const solved = rows.filter((row) => row.solved).length;
-  const progress = rows.filter((row) => !row.solved).length;
-
-  heroTotal.textContent = String(total);
-  heroSolved.textContent = String(solved);
-  heroProgress.textContent = String(progress);
-  heroClearance.textContent = online ? "Field Inspector" : "Field Inspector (demo)";
-}
-
-pills.add("all");
-pills.add("easy");
-pills.add("medium");
-pills.add("hard");
-
-document.querySelectorAll(".pill-btn[data-difficulty]").forEach((button) => {
-  button.addEventListener("click", () => {
-    activeDifficulty = button.dataset.difficulty;
-    document.querySelectorAll(".pill-btn[data-difficulty]").forEach((b) =>
-      b.classList.toggle("active", b.dataset.difficulty === activeDifficulty)
-    );
-    renderCases(getFilteredCases());
-    updateHero();
-  });
+filters.addEventListener("input", render);
+// Enter or the button opens the case directly. The button is off, and with it
+// Enter, unless exactly one case is left.
+filters.addEventListener("submit", (event) => {
+  event.preventDefault();
+  const visible = visibleCases();
+  if (visible.length === 1) location.href = pageUrl("case-detail", { case: visible[0].slug });
 });
-
-document.querySelectorAll(".pill-btn[data-status]").forEach((button) => {
-  button.addEventListener("click", () => {
-    activeStatus = button.dataset.status;
-    document.querySelectorAll(".pill-btn[data-status]").forEach((b) =>
-      b.classList.toggle("active", b.dataset.status === activeStatus)
-    );
-    renderCases(getFilteredCases());
-    updateHero();
-  });
-});
-
-async function init() {
-  const online = await initConnection();
-
-  if (online) {
-    try {
-      const response = await fetch(new URL("api/cases", API_BASE));
-      if (response.ok) {
-        const data = await response.json();
-        demoCases = data.cases ?? demoCases;
-        renderCases(getFilteredCases());
-        updateHero();
-        setStatusPill("Bureau record repository synced.");
-        return;
-      }
-    } catch (error) {
-      // Fall through to demo data.
-    }
-  }
-
-  renderCases(getFilteredCases());
-  updateHero();
-
-  // Gate the Admin Sandbox nav link.
-  const adminLink = document.querySelector('nav a[href="../admin/admin.html"][data-admin-only]');
-  if (adminLink) {
-    const admin = await isAdmin();
-    adminLink.hidden = !admin;
-  }
-}
-
-init();
-setStatusPill("Accessing Bureau record repository…");
+retry.addEventListener("click", load);
+// Coming back with the browser's Back button should show fresh progress.
+window.addEventListener("pageshow", (event) => event.persisted && load());
+load();
