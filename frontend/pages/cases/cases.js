@@ -102,7 +102,7 @@ function progressText(key, all) {
 function fieldTile(field) {
   const node = fieldTemplate.content.cloneNode(true);
   const tile = node.querySelector("a");
-  tile.href = `cases.html?field=${field.key}`;
+  tile.href = pageUrl("cases", { field: field.key });
   tile.dataset.chapter = field.key;
   node.querySelector("h2").textContent = field.title;
   node.querySelector(".field-about").textContent = field.about;
