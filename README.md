@@ -107,16 +107,18 @@ php backend/bin/seed.php --update      # loads changed cases, keeps all progress
   match whose time is up or whose player is gone.
 - **Multiplayer is locked** below 1000 single-player points (`VERSUS_MIN_SCORE`) and needs
   a confirmed email. Ranked matches use a case neither player has met.
-- **Rating** works like in chess: everyone starts at 1000. Matches with a friend or
-  an administrator do not count.
+- **Rating** works like in chess: everyone starts at 1000. Matches with a friend
+  do not count.
+- **Administrators** are players like everyone else: they are in both rankings, and their
+  ranked matches count. Multiplayer is open to them from the start.
 - **Accounts** use a password or Google. Emails are sent after the answer, so
   "forgot password" takes equally long for known and unknown addresses.
 - **Answers and hints** stay on the server. A hint is sent once it is paid for.
 - **Score.** Easy 100, medium 200, hard 300 points. Each hint costs 10% and each
   wrong answer 5%, down to 40% at the lowest. Ties go to fewer wrong
   answers, then to whoever got there first. Time does not count.
-- **Case numbers** (001, 002, ...) are given once and never change. The cases page
-  finds a case by name or by number, and Enter opens it.
+- **Case numbers** (001, 002, ...) can change when a field grows. Progress belongs to the
+  case itself, so nobody loses anything. The cases page finds a case by name or by number, and Enter opens it.
 - **Guests** can play right away. Opening a case creates a guest whose progress
   moves into the account when they register or sign in.
 - **Publishing.** New cases are drafts. A case can be published once its solution

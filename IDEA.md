@@ -27,4 +27,4 @@ a crime, a small database of evidence, and one question to answer.
 
 ## Later
 
-More cases for multiplayer. See `TASKS.md`.
+Better cases, from what players tell us. See `TASKS.md`.

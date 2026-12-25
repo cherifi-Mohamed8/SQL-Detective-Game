@@ -36,11 +36,11 @@ writing much of the code.
 | Leaderboard, profile | Zakaria | yes | |
 | Multiplayer lobby, matchmaking, rating | Zakaria | yes | |
 | Admin, database, tools that build and load the cases | Abdelkhalek | yes | |
-| 50 single-player cases | everyone | yes, to be played by the team | |
+| 576 cases: 347 single player, 229 multiplayer | everyone | yes, to be played by the team | |
 | Online: TiDB Cloud and Render | Abdelkhalek | prepared, see `docs/DEPLOY.md` | |
 
-## Next version: multiplayer cases
+## Next: play the cases
 
-Single player has 50 cases, and the tutorial alone is worth the 1000 points that open
-multiplayer. Multiplayer has one test case, and each pair of players can meet it only once in a
-ranked match, so it needs its own new cases.
+The checks prove that every case can be solved and has one answer. They cannot say if a case
+is fun, or if a hard one is fair in the 20 minutes of a match. Play the cases of different
+fields, and a real match with two people, and write down what is unclear or boring.
