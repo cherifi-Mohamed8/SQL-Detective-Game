@@ -107,10 +107,9 @@ php backend/bin/seed.php --update      # loads changed cases, keeps all progress
   match whose time is up or whose player is gone.
 - **Multiplayer is locked** below 1000 single-player points (`VERSUS_MIN_SCORE`) and needs
   a confirmed email. Ranked matches use a case neither player has met.
-- **Rating** works like in chess: everyone starts at 1000. Matches with a friend
-  do not count.
-- **Administrators** are players like everyone else: they are in both rankings, and their
-  ranked matches count. Multiplayer is open to them from the start.
+- **Rating** works like in chess: everyone starts at 1000. Matches with a friend or
+  an administrator do not count.
+- **Administrators** can play everything, but they are in no ranking.
 - **Accounts** use a password or Google. Emails are sent after the answer, so
   "forgot password" takes equally long for known and unknown addresses.
 - **Answers and hints** stay on the server. A hint is sent once it is paid for.
