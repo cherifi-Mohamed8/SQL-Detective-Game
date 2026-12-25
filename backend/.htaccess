@@ -1,0 +1,3 @@
+# Nothing in backend/ is public. api/.htaccess opens the endpoints only.
+Options -Indexes
+Require all denied

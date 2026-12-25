@@ -147,3 +147,15 @@ vite.config.ts.timestamp-*
 
 # Turbo Repo
 .turbo
+
+# Local configuration and uploaded case files
+backend/config.php
+backend/storage/case-files/*
+!backend/storage/case-files/.gitkeep
+
+# Editor, OS and browser leftovers
+node_modules/
+.DS_Store
+.cache/
+.config/
+.local/
