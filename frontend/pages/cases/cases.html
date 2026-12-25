@@ -31,7 +31,9 @@
   <main id="main">
     <div class="page-head page-top">
       <div class="prop"></div>
-      <h1>Single player</h1>
+      <a class="back" id="back" href="cases.html" hidden>← All fields</a>
+      <h1 id="title">Single player</h1>
+      <p class="muted" id="about" hidden></p>
       <form class="filters" id="filters" role="search" aria-label="Find a case">
         <div class="search">
           <div class="field">
@@ -58,7 +60,9 @@
 
     <p class="muted" id="status" role="status">Loading cases…</p>
     <button class="button quiet" id="retry" type="button" hidden>Try again</button>
-    <ul class="case-grid" id="cases"></ul>
+    <div id="tutorial"></div>
+    <ul class="fields" id="fields" aria-label="Fields" hidden></ul>
+    <div id="cases"></div>
   </main>
 
   <footer class="site-footer">
@@ -68,11 +72,39 @@
     </div>
   </footer>
 
+  <template id="field">
+    <li>
+      <a class="field-tile">
+        <span class="chapter-drawing"></span>
+        <span class="field-text">
+          <h2></h2>
+          <span class="field-about"></span>
+          <span class="chapter-progress"></span>
+        </span>
+      </a>
+    </li>
+  </template>
+
+  <template id="chapter">
+    <details class="chapter">
+      <summary>
+        <span class="chapter-drawing"></span>
+        <span class="chapter-name">
+          <h2></h2>
+          <span class="chapter-years muted"></span>
+        </span>
+        <span class="chapter-progress"></span>
+      </summary>
+      <ul class="case-grid"></ul>
+    </details>
+  </template>
+
   <template id="case-card">
     <li>
       <a class="case-card panel">
         <span class="case-tab"><span class="case-number"></span> <span class="case-difficulty muted"></span></span>
-        <h2 class="case-title"></h2>
+        <h3 class="case-title"></h3>
+        <span class="case-setting muted"></span>
         <p class="case-summary"></p>
         <span class="case-facts muted"></span>
         <span class="case-progress"></span>

@@ -7,7 +7,7 @@ putenv('DB_SECRET=do-not-leak');
 putenv('SQLDG_CONFIG=/dev/null'); // these checks must never need the database
 require __DIR__ . '/../backend/core/bootstrap.php';
 
-$source = __DIR__ . '/../backend/database/seed/files/77410b050daed7882bbf9809f3ea61ff.sqlite';
+$source = __DIR__ . '/fixtures/files/77410b050daed7882bbf9809f3ea61ff.sqlite';
 $case = ['file_key' => 'x', 'file_sha256' => hash_file('sha256', $source)];
 copy($source, private_folder('case-files') . "/{$case['file_sha256']}.sqlite");
 $match = random_int(1_000_000_000, 2_000_000_000);

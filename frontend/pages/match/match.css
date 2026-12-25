@@ -1014,6 +1014,13 @@ main {
   white-space: pre-wrap;
 }
 
+.sql-error .explanation {
+  display: block;
+  margin-bottom: 0.25rem;
+  color: var(--ink);
+  font-family: var(--body);
+}
+
 .history {
   margin: 0;
   padding: 0;

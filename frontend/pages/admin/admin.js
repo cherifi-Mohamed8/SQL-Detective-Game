@@ -5,7 +5,7 @@ import { SqlEngine } from "../../workers/sql-engine.js";
 const $ = (id) => document.getElementById(id);
 const form = $("form");
 const FIELDS = [
-  "title", "summary", "story", "question", "hints", "mode", "file",
+  "title", "chapter", "setting", "summary", "story", "question", "historyNote", "hints", "mode", "file",
   "difficulty", "answerType", "answers", "starterQuery", "solutionQuery",
 ];
 
@@ -110,8 +110,9 @@ function listRow(item) {
 }
 
 async function loadList() {
-  const [{ user, cases }, stats] = await Promise.all([api.get("admin/cases.php"), api.get("admin/stats.php")]);
+  const [{ user, chapters, cases }, stats] = await Promise.all([api.get("admin/cases.php"), api.get("admin/stats.php")]);
   showAccount(user);
+  $("chapter").replaceChildren(new Option("None", ""), ...chapters.map(({ key, title }) => new Option(title, key)));
   $("rows").replaceChildren(...cases.map(listRow));
   $("empty").hidden = cases.length > 0;
   for (const key of ["players", "guests", "opened", "solved", "matches"]) $(key).textContent = stats[key].toLocaleString("en");

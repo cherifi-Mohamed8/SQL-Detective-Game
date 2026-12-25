@@ -624,6 +624,33 @@ main {
   outline: none;
 }
 
+.closed-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.truth {
+  max-width: 38rem;
+  margin-top: 1rem;
+  padding: 1.25rem 1.5rem 1.5rem;
+  border: 1px solid var(--folder-line);
+  border-radius: var(--radius);
+  background: var(--folder);
+}
+
+.truth p {
+  margin-top: 0.75rem;
+}
+
+.truth p > * {
+  display: block;
+}
+
+.truth p:last-child {
+  font-size: 0.9375rem;
+}
+
 .stamp {
   margin: 0.5rem 0 0.75rem;
   padding: 0.625rem 1rem 0.375rem;
@@ -668,6 +695,151 @@ main {
 
 .hints li::marker {
   color: var(--muted);
+}
+
+/* Tutorial steps */
+
+.lesson {
+  display: grid;
+  gap: 0.875rem;
+  margin-bottom: 1.25rem;
+}
+
+.lesson-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1.5rem;
+}
+
+.lesson-head h2:focus {
+  outline: none;
+}
+
+.lesson-text {
+  display: grid;
+  gap: 0.5rem;
+  max-width: 42rem;
+}
+
+.lesson code,
+.guide code {
+  font: 400 0.9375em/1.5 var(--mono);
+}
+
+.example {
+  margin: 0;
+  padding: 0.75rem 1rem;
+  border-radius: var(--radius);
+  background: var(--shade);
+  font: 400 0.9375rem/1.6 var(--mono);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.task {
+  max-width: 42rem;
+  padding-left: 1rem;
+  border-left: 2px solid var(--accent);
+  font-weight: 500;
+}
+
+.step-list {
+  display: flex;
+  gap: 0.375rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.step-list button {
+  min-width: 2.25rem;
+  height: 2.25rem;
+  padding: 0 0.625rem;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: none;
+  color: var(--muted);
+  font: 400 0.9375rem/1 var(--body);
+  cursor: pointer;
+}
+
+.step-list button:disabled {
+  border-color: var(--line);
+  cursor: default;
+}
+
+.step-list .done {
+  border-color: var(--success);
+  color: var(--success);
+}
+
+.step-list [aria-current] {
+  background: var(--shade);
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.to-answer {
+  display: none;
+}
+
+.feedback {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  margin-top: 0.75rem;
+  padding: 0.625rem 1rem;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.feedback p {
+  flex: 1 1 16rem;
+}
+
+.feedback.right {
+  border-color: var(--success);
+}
+
+.feedback.right p {
+  color: var(--success);
+  font-weight: 500;
+}
+
+.guide {
+  display: grid;
+  margin: 0.75rem 0 0;
+}
+
+.guide div {
+  display: grid;
+  grid-template-columns: 7rem 1fr;
+  gap: 0.25rem 1rem;
+  padding: 0.625rem 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.guide dt {
+  color: var(--sql-keyword);
+  font: 500 0.9375rem/1.6 var(--mono);
+}
+
+.guide dd {
+  margin: 0;
+}
+
+.guide code {
+  display: block;
+  color: var(--muted);
+}
+
+/* Keeps the results close to the task. */
+.lesson:not([hidden]) ~ .editor .code {
+  min-height: 9rem;
 }
 
 /* Evidence */
@@ -1003,6 +1175,13 @@ main {
   white-space: pre-wrap;
 }
 
+.sql-error .explanation {
+  display: block;
+  margin-bottom: 0.25rem;
+  color: var(--ink);
+  font-family: var(--body);
+}
+
 .history {
   margin: 0;
   padding: 0;
@@ -1103,6 +1282,16 @@ main {
 
   .code {
     min-height: 9rem;
+  }
+
+  .to-answer {
+    display: inline-flex;
+    justify-self: start;
+  }
+
+  .feedback,
+  .lesson {
+    scroll-margin-top: 3.5rem;
   }
 
   .evidence {

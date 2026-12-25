@@ -45,13 +45,14 @@ $result = transaction(function () use ($user, $case, $answer, $normalized): arra
 
     if ($correct) {
         $attempt['solved_at'] = $now;
-        $attempt['score'] = case_score((int) $case['points'], (int) $attempt['hints_used'], (int) $attempt['wrong_count']);
+        $attempt['score'] = case_score($case, (int) $attempt['hints_used'], (int) $attempt['wrong_count']);
         query('UPDATE attempts SET solved_at = ?, score = ? WHERE id = ?', [$now, $attempt['score'], $attempt['id']]);
         refresh_user_totals((int) $user['id']);
-    } else {
+    } elseif (!is_tutorial($case)) { // mistakes are part of learning
         $attempt['wrong_count']++;
         query('UPDATE attempts SET wrong_count = ? WHERE id = ?', [$attempt['wrong_count'], $attempt['id']]);
     }
-    return ['correct' => $correct, 'attempt' => attempt_state($attempt, (int) $case['points'])];
+    return ['correct' => $correct, 'attempt' => attempt_state($attempt, $case)]
+        + ($correct ? closing_details($case) : []);
 });
 send_json($result);

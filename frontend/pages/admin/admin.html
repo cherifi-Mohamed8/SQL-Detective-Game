@@ -82,6 +82,20 @@
             <input class="input" id="title" name="title" maxlength="120" aria-describedby="title-error" />
             <p class="field-error" id="title-error"></p>
           </div>
+          <div class="pair">
+            <div class="field">
+              <label for="chapter">Chapter</label>
+              <select class="input" id="chapter" name="chapter" aria-describedby="chapter-error">
+                <option value="">None</option>
+              </select>
+              <p class="field-error" id="chapter-error"></p>
+            </div>
+            <div class="field">
+              <label for="setting">Place and time</label>
+              <input class="input" id="setting" name="setting" maxlength="120" placeholder="Paris, 1900" aria-describedby="setting-error" />
+              <p class="field-error" id="setting-error"></p>
+            </div>
+          </div>
           <div class="field">
             <label for="summary">Summary</label>
             <input class="input" id="summary" name="summary" maxlength="255" aria-describedby="summary-help summary-error" />
@@ -98,6 +112,12 @@
             <label for="question">Question</label>
             <textarea class="input" id="question" name="question" rows="2" aria-describedby="question-error"></textarea>
             <p class="field-error" id="question-error"></p>
+          </div>
+          <div class="field">
+            <label for="historyNote">What is true</label>
+            <textarea class="input" id="historyNote" name="historyNote" rows="6" aria-describedby="historyNote-help historyNote-error"></textarea>
+            <p class="field-help" id="historyNote-help">Shown after solving. A line that ends with an https address becomes a link.</p>
+            <p class="field-error" id="historyNote-error"></p>
           </div>
           <div class="field">
             <label for="hints">Hints</label>

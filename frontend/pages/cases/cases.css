@@ -621,11 +621,166 @@ a:hover {
 
 .case-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 26rem), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
   gap: 1.5rem;
   margin: 0;
   padding: 0;
   list-style: none;
+}
+
+.back {
+  display: inline-block;
+  margin-bottom: 1rem;
+  padding: 0.5rem 0;
+  color: var(--muted);
+  text-decoration: none;
+}
+
+.back:hover {
+  color: var(--ink);
+  text-decoration: underline;
+}
+
+#tutorial:not(:empty) {
+  margin-bottom: 2rem;
+}
+
+/* One tile for each field. */
+.fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.field-tile {
+  display: grid;
+  grid-template-columns: 5rem 1fr;
+  align-items: center;
+  gap: 1.25rem;
+  height: 100%;
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.field-tile:hover {
+  border-color: var(--line-strong);
+  color: var(--ink);
+}
+
+.field-tile:hover h2 {
+  color: var(--accent);
+}
+
+.field-tile h2 {
+  font-size: 1.25rem;
+}
+
+.field-text {
+  display: grid;
+  gap: 0.25rem;
+  font-size: 0.9375rem;
+}
+
+.chapter {
+  border-bottom: 1px solid var(--line);
+}
+
+.chapter:first-child {
+  border-top: 1px solid var(--line);
+}
+
+.chapter summary {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  padding: 0.75rem 0;
+  cursor: pointer;
+  list-style: none;
+}
+
+.chapter summary::-webkit-details-marker {
+  display: none;
+}
+
+.chapter summary::after {
+  content: "";
+  flex: none;
+  width: 0.625rem;
+  height: 0.625rem;
+  margin: 0 0.5rem 0.25rem 0;
+  border: solid var(--muted);
+  border-width: 0 2px 2px 0;
+  rotate: 45deg;
+}
+
+.chapter[open] summary::after {
+  margin-bottom: -0.25rem;
+  rotate: 225deg;
+}
+
+.chapter summary:hover h2 {
+  color: var(--accent);
+}
+
+.chapter-drawing {
+  flex: none;
+  width: 5rem;
+  height: 4rem;
+  background: center / contain no-repeat;
+}
+
+.chapter-name {
+  flex: 1;
+}
+
+.chapter-name h2 {
+  font-size: 1.375rem;
+}
+
+.chapter-years,
+.chapter-progress {
+  font-size: 0.9375rem;
+}
+
+.chapter-progress {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.chapter .case-grid {
+  padding: 0.25rem 0 2rem;
+}
+
+@media (max-width: 40rem) {
+  .chapter summary {
+    display: grid;
+    grid-template-columns: 4rem 1fr auto;
+    gap: 0 1rem;
+  }
+
+  .chapter-drawing {
+    grid-row: span 2;
+    width: 4rem;
+    height: 3.5rem;
+  }
+
+  .chapter-name {
+    grid-column: 2;
+  }
+
+  .chapter-progress {
+    grid-column: 2;
+  }
+
+  .chapter summary::after {
+    grid-area: 1 / 3 / span 2;
+  }
 }
 
 /* A manila folder: the difficulty is written on its tab. */
@@ -637,7 +792,7 @@ a:hover {
   position: relative;
   display: grid;
   grid-template-columns: 1fr auto;
-  grid-template-rows: auto 1fr auto;
+  grid-template-rows: auto auto 1fr auto;
   gap: 0.75rem 1rem;
   height: 100%;
   padding: 1.5rem;
@@ -681,8 +836,14 @@ a:hover {
 }
 
 .case-title,
+.case-setting,
 .case-summary {
   grid-column: 1 / -1;
+}
+
+.case-setting {
+  margin-top: -0.5rem;
+  font-size: 0.9375rem;
 }
 
 .case-title {
@@ -709,4 +870,245 @@ a:hover {
   color: var(--accent);
   font: 400 0.9375rem/1.2 var(--display);
   rotate: -3deg;
+}
+
+/* One drawing for each chapter */
+[data-chapter="tutorial"] .chapter-drawing {
+  background-image: url("../../assets/chapters/tutorial.svg");
+}
+
+:root[data-theme="night"] [data-chapter="tutorial"] .chapter-drawing {
+  background-image: url("../../assets/chapters/tutorial-night.svg");
+}
+
+[data-chapter="cities"] .chapter-drawing {
+  background-image: url("../../assets/chapters/cities.svg");
+}
+
+:root[data-theme="night"] [data-chapter="cities"] .chapter-drawing {
+  background-image: url("../../assets/chapters/cities-night.svg");
+}
+
+[data-chapter="empires"] .chapter-drawing {
+  background-image: url("../../assets/chapters/empires.svg");
+}
+
+:root[data-theme="night"] [data-chapter="empires"] .chapter-drawing {
+  background-image: url("../../assets/chapters/empires-night.svg");
+}
+
+[data-chapter="caravans"] .chapter-drawing {
+  background-image: url("../../assets/chapters/caravans.svg");
+}
+
+:root[data-theme="night"] [data-chapter="caravans"] .chapter-drawing {
+  background-image: url("../../assets/chapters/caravans-night.svg");
+}
+
+[data-chapter="discovery"] .chapter-drawing {
+  background-image: url("../../assets/chapters/discovery.svg");
+}
+
+:root[data-theme="night"] [data-chapter="discovery"] .chapter-drawing {
+  background-image: url("../../assets/chapters/discovery-night.svg");
+}
+
+[data-chapter="revolution"] .chapter-drawing {
+  background-image: url("../../assets/chapters/revolution.svg");
+}
+
+:root[data-theme="night"] [data-chapter="revolution"] .chapter-drawing {
+  background-image: url("../../assets/chapters/revolution-night.svg");
+}
+
+[data-chapter="steam"] .chapter-drawing {
+  background-image: url("../../assets/chapters/steam.svg");
+}
+
+:root[data-theme="night"] [data-chapter="steam"] .chapter-drawing {
+  background-image: url("../../assets/chapters/steam-night.svg");
+}
+
+[data-chapter="turmoil"] .chapter-drawing {
+  background-image: url("../../assets/chapters/turmoil.svg");
+}
+
+:root[data-theme="night"] [data-chapter="turmoil"] .chapter-drawing {
+  background-image: url("../../assets/chapters/turmoil-night.svg");
+}
+
+[data-chapter="coldwar"] .chapter-drawing {
+  background-image: url("../../assets/chapters/coldwar.svg");
+}
+
+:root[data-theme="night"] [data-chapter="coldwar"] .chapter-drawing {
+  background-image: url("../../assets/chapters/coldwar-night.svg");
+}
+
+[data-chapter="crime"] .chapter-drawing {
+  background-image: url("../../assets/chapters/crime.svg");
+}
+
+:root[data-theme="night"] [data-chapter="crime"] .chapter-drawing {
+  background-image: url("../../assets/chapters/crime-night.svg");
+}
+
+[data-chapter="cyber"] .chapter-drawing {
+  background-image: url("../../assets/chapters/cyber.svg");
+}
+
+:root[data-theme="night"] [data-chapter="cyber"] .chapter-drawing {
+  background-image: url("../../assets/chapters/cyber-night.svg");
+}
+
+[data-chapter="money"] .chapter-drawing {
+  background-image: url("../../assets/chapters/money.svg");
+}
+
+:root[data-theme="night"] [data-chapter="money"] .chapter-drawing {
+  background-image: url("../../assets/chapters/money-night.svg");
+}
+
+[data-chapter="business"] .chapter-drawing {
+  background-image: url("../../assets/chapters/business.svg");
+}
+
+:root[data-theme="night"] [data-chapter="business"] .chapter-drawing {
+  background-image: url("../../assets/chapters/business-night.svg");
+}
+
+[data-chapter="medicine"] .chapter-drawing {
+  background-image: url("../../assets/chapters/medicine.svg");
+}
+
+:root[data-theme="night"] [data-chapter="medicine"] .chapter-drawing {
+  background-image: url("../../assets/chapters/medicine-night.svg");
+}
+
+[data-chapter="science"] .chapter-drawing {
+  background-image: url("../../assets/chapters/science.svg");
+}
+
+:root[data-theme="night"] [data-chapter="science"] .chapter-drawing {
+  background-image: url("../../assets/chapters/science-night.svg");
+}
+
+[data-chapter="space"] .chapter-drawing {
+  background-image: url("../../assets/chapters/space.svg");
+}
+
+:root[data-theme="night"] [data-chapter="space"] .chapter-drawing {
+  background-image: url("../../assets/chapters/space-night.svg");
+}
+
+[data-chapter="nature"] .chapter-drawing {
+  background-image: url("../../assets/chapters/nature.svg");
+}
+
+:root[data-theme="night"] [data-chapter="nature"] .chapter-drawing {
+  background-image: url("../../assets/chapters/nature-night.svg");
+}
+
+[data-chapter="sports"] .chapter-drawing {
+  background-image: url("../../assets/chapters/sports.svg");
+}
+
+:root[data-theme="night"] [data-chapter="sports"] .chapter-drawing {
+  background-image: url("../../assets/chapters/sports-night.svg");
+}
+
+[data-chapter="games"] .chapter-drawing {
+  background-image: url("../../assets/chapters/games.svg");
+}
+
+:root[data-theme="night"] [data-chapter="games"] .chapter-drawing {
+  background-image: url("../../assets/chapters/games-night.svg");
+}
+
+[data-chapter="culture"] .chapter-drawing {
+  background-image: url("../../assets/chapters/culture.svg");
+}
+
+:root[data-theme="night"] [data-chapter="culture"] .chapter-drawing {
+  background-image: url("../../assets/chapters/culture-night.svg");
+}
+
+[data-chapter="transport"] .chapter-drawing {
+  background-image: url("../../assets/chapters/transport.svg");
+}
+
+:root[data-theme="night"] [data-chapter="transport"] .chapter-drawing {
+  background-image: url("../../assets/chapters/transport-night.svg");
+}
+
+[data-chapter="social"] .chapter-drawing {
+  background-image: url("../../assets/chapters/social.svg");
+}
+
+:root[data-theme="night"] [data-chapter="social"] .chapter-drawing {
+  background-image: url("../../assets/chapters/social-night.svg");
+}
+
+[data-chapter="food"] .chapter-drawing {
+  background-image: url("../../assets/chapters/food.svg");
+}
+
+:root[data-theme="night"] [data-chapter="food"] .chapter-drawing {
+  background-image: url("../../assets/chapters/food-night.svg");
+}
+
+[data-chapter="everyday"] .chapter-drawing {
+  background-image: url("../../assets/chapters/everyday.svg");
+}
+
+:root[data-theme="night"] [data-chapter="everyday"] .chapter-drawing {
+  background-image: url("../../assets/chapters/everyday-night.svg");
+}
+
+[data-chapter="fantasy"] .chapter-drawing {
+  background-image: url("../../assets/chapters/fantasy.svg");
+}
+
+:root[data-theme="night"] [data-chapter="fantasy"] .chapter-drawing {
+  background-image: url("../../assets/chapters/fantasy-night.svg");
+}
+
+[data-chapter="scifi"] .chapter-drawing {
+  background-image: url("../../assets/chapters/scifi.svg");
+}
+
+:root[data-theme="night"] [data-chapter="scifi"] .chapter-drawing {
+  background-image: url("../../assets/chapters/scifi-night.svg");
+}
+
+[data-chapter="horror"] .chapter-drawing {
+  background-image: url("../../assets/chapters/horror.svg");
+}
+
+:root[data-theme="night"] [data-chapter="horror"] .chapter-drawing {
+  background-image: url("../../assets/chapters/horror-night.svg");
+}
+
+[data-chapter="whodunit"] .chapter-drawing {
+  background-image: url("../../assets/chapters/whodunit.svg");
+}
+
+:root[data-theme="night"] [data-chapter="whodunit"] .chapter-drawing {
+  background-image: url("../../assets/chapters/whodunit-night.svg");
+}
+
+[data-chapter="comedy"] .chapter-drawing {
+  background-image: url("../../assets/chapters/comedy.svg");
+}
+
+:root[data-theme="night"] [data-chapter="comedy"] .chapter-drawing {
+  background-image: url("../../assets/chapters/comedy-night.svg");
+}
+
+[data-chapter="history"] .chapter-drawing {
+  background-image: url("../../assets/chapters/history.svg");
+}
+
+:root[data-theme="night"] [data-chapter="history"] .chapter-drawing {
+  background-image: url("../../assets/chapters/history-night.svg");
 }

@@ -16,11 +16,12 @@ does. On Windows, `sqlite3` may have to be enabled in `php.ini` (`extension=sqli
    (Linux: `sudo /opt/lampp/lampp start`).
 2. Copy `backend/config.example.php` to `backend/config.php` and set the database
    login. The example matches a default XAMPP.
-3. Create the tables and add the five cases. On Linux use `/opt/lampp/bin/php`,
+3. Create the tables, build the case files and add the cases. On Linux use `/opt/lampp/bin/php`,
    on Windows `C:\xampp\php\php.exe`:
 
    ```bash
    php backend/bin/migrate.php
+   php backend/bin/build-cases.php   # makes the case databases from their source files
    php backend/bin/seed.php          # add --demo for demo accounts and scores
    ```
 
@@ -52,6 +53,8 @@ frontend/
   shared/sql-view.js  editor, tables, results and history of a case
   shared/sql-colors.js  colours for SQL text
   shared/sql-suggest.js  suggestions while typing SQL
+  shared/lesson.js    guided steps of the tutorial cases
+  shared/sql-help.js  explains SQL errors in plain words
   shared/versus.js    small pieces of the multiplayer pages
   workers/            SQL engine: sql.js in a worker, with a 3 second limit
   vendor/, assets/    sql.js, fonts, icon and drawings
@@ -60,7 +63,7 @@ backend/
   core/               shared functions
   sandbox/run.php     runs one multiplayer query in a limited process
   bin/                command line scripts
-  database/           numbered migrations and the original cases
+  database/           numbered migrations and the source files of the cases
 deploy/, Dockerfile   the online server
 docs/                 design rules, how to go online, the email script
 tests/
@@ -71,10 +74,24 @@ tests/
 This repository is public, so the files that contain case answers are not in it.
 Ask a team member for them before installing, and put them in the same places:
 
-- `backend/database/seed/cases.json` and the multiplayer case in `seed/files/`
-- `tests/unit.php`, `api.php`, `versus.php` and `accounts.php`
+- `backend/database/seed/cases/`: one source file for each case
+- `tests/unit.php`, `api.php`, `versus.php`, `accounts.php`, `cases.php` and `tests/fixtures/`
 
 `.gitignore` keeps them from being added by accident.
+
+## Writing cases
+
+Cases are sorted into fields such as Modern Crime or History (`FIELDS` in
+`backend/core/cases.php`). The 12 tutorial cases give 1000 points together, without penalties.
+Each case is one PHP file in `backend/database/seed/cases/<field>/` with its story, hints,
+solution and the code that makes its data. A single-player file is called `013-name.php`,
+a multiplayer file `m013-name.php`. After a change:
+
+```bash
+php backend/bin/build-cases.php        # writes seed/built/; --fields=crime,history for some only
+php tests/cases.php 027                # checks one case or field; without a name, all of them
+php backend/bin/seed.php --update      # loads changed cases, keeps all progress
+```
 
 ## How it works
 

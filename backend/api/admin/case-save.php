@@ -22,6 +22,7 @@ $case = parse_case_definition($data);
 $rulesChanged = $existing === null || $hasFile
     || $existing['mode'] !== $case['mode']
     || $existing['difficulty'] !== $case['difficulty']
+    || is_tutorial($existing) !== is_tutorial($case)
     || $existing['answer_type'] !== $case['answerType']
     || $existing['solution_query'] !== $case['solutionQuery']
     || case_answers($existing['id']) != $case['answers'];
@@ -37,12 +38,14 @@ $file = $hasFile ? check_case_upload($_FILES['file']) : null;
 $id = transaction(function () use ($existing, $case, $file, $rulesChanged): int {
     $columns = [
         'mode'           => $case['mode'],
+        'chapter'        => $case['chapter'],
         'title'          => $case['title'],
+        'setting'        => $case['setting'],
         'summary'        => $case['summary'],
         'story'          => $case['story'],
         'question'       => $case['question'],
+        'history_note'   => $case['historyNote'] ?: null,
         'difficulty'     => $case['difficulty'],
-        'points'         => DIFFICULTY_POINTS[$case['difficulty']],
         'answer_type'    => $case['answerType'],
         'starter_query'  => $case['starterQuery'],
         'solution_query' => $case['solutionQuery'],
@@ -55,6 +58,10 @@ $id = transaction(function () use ($existing, $case, $file, $rulesChanged): int 
     }
     if ($rulesChanged) {
         $columns['verified_at'] = null; // must be tested again
+    }
+    // Tutorial cases have points of their own, set by seed.php.
+    if ($existing === null || !is_tutorial($case)) {
+        $columns['points'] = DIFFICULTY_POINTS[$case['difficulty']];
     }
     if ($existing === null) {
         $columns['slug'] = unique_slug($case['title']);

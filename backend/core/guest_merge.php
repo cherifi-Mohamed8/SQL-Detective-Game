@@ -13,7 +13,7 @@ declare(strict_types=1);
 function merge_guest(int $guestId, int $accountId): void
 {
     $rows = fetch_all(
-        'SELECT a.id, a.user_id, a.case_id, a.solved_at, a.hints_used, a.wrong_count, c.points
+        'SELECT a.id, a.user_id, a.case_id, a.solved_at, a.hints_used, a.wrong_count, a.steps_done, c.points, c.chapter
          FROM attempts a
          JOIN cases c ON c.id = a.case_id
          WHERE a.user_id IN (?, ?)
@@ -40,16 +40,20 @@ function merge_guest(int $guestId, int $accountId): void
         if ($account['solved_at'] !== null) {
             continue;
         }
+        $steps = max((int) $guest['steps_done'], (int) $account['steps_done']);
         $hints = max((int) $guest['hints_used'], (int) $account['hints_used']);
         $wrong = max((int) $guest['wrong_count'], (int) $account['wrong_count']);
         if ($guest['solved_at'] === null) {
-            query('UPDATE attempts SET hints_used = ?, wrong_count = ? WHERE id = ?', [$hints, $wrong, $account['id']]);
+            query(
+                'UPDATE attempts SET hints_used = ?, wrong_count = ?, steps_done = ? WHERE id = ?',
+                [$hints, $wrong, $steps, $account['id']],
+            );
             continue;
         }
         query('DELETE FROM attempts WHERE id = ?', [$account['id']]);
         query(
-            'UPDATE attempts SET user_id = ?, hints_used = ?, wrong_count = ?, score = ? WHERE id = ?',
-            [$accountId, $hints, $wrong, case_score((int) $guest['points'], $hints, $wrong), $guest['id']],
+            'UPDATE attempts SET user_id = ?, hints_used = ?, wrong_count = ?, steps_done = ?, score = ? WHERE id = ?',
+            [$accountId, $hints, $wrong, $steps, case_score($guest, $hints, $wrong), $guest['id']],
         );
     }
 

@@ -7,7 +7,7 @@ require_method('GET');
 $user = require_user();
 
 $rows = fetch_all(
-    'SELECT c.slug, c.title, c.points, c.status, c.mode,
+    'SELECT c.slug, c.title, c.points, c.chapter, c.status, c.mode,
             a.started_at, a.solved_at, a.hints_used, a.wrong_count, a.score
      FROM attempts a
      JOIN cases c ON c.id = a.case_id
@@ -25,7 +25,7 @@ send_json([
     'versus'         => versus_summary($user) + ['matches' => recent_matches((int) $user['id'], 5)],
     'rank'           => user_rank($user),
     'publishedCount' => (int) query("SELECT COUNT(*) FROM cases WHERE mode = 'solo' AND status = 'published'")->fetchColumn(),
-    'cases'          => array_map(static fn (array $row): array => attempt_state($row, (int) $row['points']) + [
+    'cases'          => array_map(static fn (array $row): array => attempt_state($row, $row) + [
         'slug'      => $row['slug'],
         'title'     => $row['title'],
         'points'    => (int) $row['points'],

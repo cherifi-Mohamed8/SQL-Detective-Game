@@ -2,6 +2,7 @@
 // case-detail (SQL runs in the browser) and match (SQL runs on the server).
 
 import { colourSql } from "./sql-colors.js";
+import { explainError, noteOnResult } from "./sql-help.js";
 import { replaceText, SuggestBox } from "./sql-suggest.js";
 
 const HISTORY_LIMIT = 30;
@@ -37,6 +38,7 @@ export class SqlView {
   #name;
   #run;
   #reset;
+  #onRun;
   #suggest = new SuggestBox({ editor: $("sql"), colours: $("sql-colours"), list: $("suggestions"), keys: $("keys") });
   #tabs = [...document.querySelectorAll("[role=tab]")];
 
@@ -44,17 +46,19 @@ export class SqlView {
    * name: keeps this case's query and history apart from the others.
    * run(sql): resolves to { columns, rows, truncated }.
    * reset(): restores the data and resolves to the tables.
+   * onRun({ sql, result }): called after each query; result is null after an error.
    */
-  constructor({ name, run, reset }) {
+  constructor({ name, run, reset, onRun = () => {} }) {
     this.#name = name;
     this.#run = run;
     this.#reset = reset;
+    this.#onRun = onRun;
     this.#connect();
   }
 
   /** Show the last query, or the case's first one, and the history. */
   start(starterQuery) {
-    this.#setQuery(this.#recall("query") ?? starterQuery);
+    this.setQuery(this.#recall("query") ?? starterQuery);
     this.#showHistory();
   }
 
@@ -145,7 +149,7 @@ export class SqlView {
     if (right) editor.selectionStart = editor.selectionEnd -= right.length;
   }
 
-  #setQuery(sql) {
+  setQuery(sql) {
     $("sql").value = sql;
     this.#queryChanged();
   }
@@ -168,11 +172,13 @@ export class SqlView {
     editor.setSelectionRange(cursor, cursor);
   }
 
-  #showRows({ columns, rows, truncated }, elapsed) {
+  #showRows(sql, { columns, rows, truncated }, elapsed) {
     $("result-status").textContent =
       columns.length === 0
         ? "Done. This query returned no rows."
         : `${truncated ? `First ${rows.length} rows` : plural(rows.length, "row")}, ${elapsed} ms`;
+    const note = columns.length > 0 && noteOnResult(sql, rows.length);
+    if (note) $("result-status").textContent += `. ${note}`;
     $("result-table").hidden = columns.length === 0;
     if (columns.length === 0) return;
 
@@ -197,10 +203,11 @@ export class SqlView {
     $("result-table").scrollTo(0, 0);
   }
 
-  #showError(message) {
+  #showError(message, sql) {
     $("result-status").textContent = "The query did not run.";
     $("result-table").hidden = true;
-    $("sql-error").textContent = message;
+    const explanation = explainError(message, sql, this.#suggest.tables);
+    $("sql-error").replaceChildren(...(explanation ? [element("span", explanation, "explanation")] : []), message);
     $("sql-error").hidden = false;
   }
 
@@ -214,7 +221,7 @@ export class SqlView {
         button.type = "button";
         button.title = "Put this query back in the editor";
         button.addEventListener("click", () => {
-          this.#setQuery(sql);
+          this.setQuery(sql);
           if (touch.matches) $("workspace").scrollIntoView();
           else $("sql").focus();
         });
@@ -236,17 +243,20 @@ export class SqlView {
     this.#showHistory();
 
     const started = performance.now();
+    let result = null;
     try {
-      this.#showRows(await this.#run(sql), Math.max(1, Math.round(performance.now() - started)));
+      result = await this.#run(sql);
+      this.#showRows(sql, result, Math.max(1, Math.round(performance.now() - started)));
     } catch (error) {
-      this.#showError(error.message);
+      this.#showError(error.message, sql);
     }
     this.#selectTab($("tab-results"));
+    await this.#onRun({ sql, result });
     this.setBusy(false);
     if (oneColumn.matches) {
       $("sql").blur(); // closes the phone's keyboard, which covers the results
       // Show the query with its results, or only the results after a long query.
-      const tabs = document.querySelector(".tabs");
+      const tabs = document.querySelector(".feedback:not([hidden])") ?? document.querySelector(".tabs");
       const above = tabs.getBoundingClientRect().top - $("workspace").getBoundingClientRect().top;
       (above < innerHeight * 0.5 ? $("workspace") : tabs).scrollIntoView();
     }

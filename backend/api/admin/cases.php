@@ -15,6 +15,9 @@ if (isset($_GET['id'])) {
         'mode'          => $case['mode'],
         'status'        => $case['status'],
         'title'         => $case['title'],
+        'chapter'       => $case['chapter'] ?? '',
+        'setting'       => $case['setting'],
+        'historyNote'   => $case['history_note'] ?? '',
         'summary'       => $case['summary'],
         'story'         => $case['story'],
         'question'      => $case['question'],
@@ -37,6 +40,7 @@ $rows = fetch_all(
 );
 send_json([
     'user'  => public_user($admin),
+    'chapters' => chapter_list(),
     'cases' => array_map(static fn (array $row): array => [
         'id'           => $row['id'],
         'slug'         => $row['slug'],

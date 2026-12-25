@@ -1,9 +1,12 @@
 <?php
 declare(strict_types=1);
 
-// Adds the original cases:            php backend/bin/seed.php
-// Also adds demo accounts and scores: php backend/bin/seed.php --demo
-// Existing cases and accounts are never changed.
+// Loads cases into the database:      php backend/bin/seed.php
+//   --from=<folder>  a folder with cases.json and files/ (normally what build-cases.php made)
+//   --update         also bring cases that are already there up to date; players keep their progress
+//   --replace        archive every other single-player case and move its number above 900
+//   --demo           also add demo accounts and scores, for local use only
+// Without options, cases and accounts that exist are never changed.
 
 PHP_SAPI === 'cli' || exit(1);
 require_once __DIR__ . '/../core/bootstrap.php';
@@ -16,43 +19,119 @@ function count_tables(string $file): int
     return (int) $count;
 }
 
-function seed_case(array $case): bool
+/** Take the cases that are not in the list off the site. Scores stay, and their numbers become free. */
+function retire_other_cases(array $slugs): int
 {
-    $source = __DIR__ . '/../database/seed/files/' . $case['file'];
+    $marks = implode(', ', array_fill(0, count($slugs), '?'));
+    $others = fetch_all(
+        "SELECT id FROM cases WHERE mode = 'solo' AND sort_order < ? AND slug NOT IN ($marks) ORDER BY sort_order",
+        [RETIRED_NUMBERS, ...$slugs],
+    );
+    foreach ($others as $case) {
+        $last = (int) query("SELECT MAX(sort_order) FROM cases WHERE mode = 'solo'")->fetchColumn();
+        query(
+            "UPDATE cases SET status = 'archived', sort_order = ? WHERE id = ?",
+            [max($last, RETIRED_NUMBERS) + 1, $case['id']],
+        );
+    }
+    return count($others);
+}
+
+/**
+ * Two cases may swap their numbers, and a number can be used only once. So every case
+ * that gets another number leaves its old one first.
+ */
+function free_changed_numbers(array $cases): void
+{
+    $numbers = array_column($cases, 'number', 'slug');
+    foreach (fetch_all('SELECT id, slug, mode, sort_order FROM cases') as $case) {
+        if (isset($numbers[$case['slug']]) && $numbers[$case['slug']] !== (int) $case['sort_order']) {
+            $last = (int) query('SELECT MAX(sort_order) FROM cases WHERE mode = ?', [$case['mode']])->fetchColumn();
+            query('UPDATE cases SET sort_order = ? WHERE id = ?', [max($last, RETIRED_NUMBERS) + 1, $case['id']]);
+        }
+    }
+}
+
+/** Returns "added", "updated" or "kept". */
+function seed_case(array $case, string $folder, bool $update): string
+{
+    $existing = fetch_one('SELECT id, file_key FROM cases WHERE slug = ?', [$case['slug']]);
+    if ($existing !== null && !$update) {
+        return 'kept';
+    }
+    $source = "$folder/files/{$case['file']}";
     $sha = hash_file('sha256', $source);
     $key = substr($sha, 0, 32);
-    if (fetch_one('SELECT 1 FROM cases WHERE slug = ?', [$case['slug']]) !== null) {
-        return false;
-    }
+    $mode = $case['mode'] ?? 'solo';
+    $columns = [
+        'mode'           => $mode,
+        'chapter'        => $case['chapter'] ?? null,
+        'title'          => $case['title'],
+        'setting'        => $case['setting'] ?? '',
+        'summary'        => $case['summary'],
+        'story'          => $case['story'],
+        'question'       => $case['question'],
+        'history_note'   => $case['historyNote'] ?? null,
+        'difficulty'     => $case['difficulty'],
+        'answer_type'    => $case['answerType'],
+        'points'         => $case['points'] ?? DIFFICULTY_POINTS[$case['difficulty']],
+        'starter_query'  => $case['starterQuery'],
+        'solution_query' => $case['solutionQuery'],
+        'file_key'       => $key,
+        'file_sha256'    => $sha,
+        'file_size'      => filesize($source),
+        'table_count'    => count_tables($source),
+    ];
 
-    transaction(function () use ($case, $source, $sha, $key): void {
+    transaction(function () use ($existing, $case, $mode, $columns, $source, $key): void {
         if (fetch_one('SELECT 1 FROM case_files WHERE file_key = ?', [$key]) === null) {
             save_case_file($key, $source);
         }
-        query(
-            "INSERT INTO cases (slug, mode, title, summary, story, question, difficulty, answer_type, points,
-                                starter_query, solution_query, file_key, file_sha256, file_size, table_count,
-                                status, sort_order, verified_at)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'published', ?, NOW())",
-            [
-                $case['slug'], $case['mode'] ?? 'solo', $case['title'], $case['summary'], $case['story'], $case['question'],
-                $case['difficulty'], $case['answerType'], DIFFICULTY_POINTS[$case['difficulty']],
-                $case['starterQuery'], $case['solutionQuery'], $key, $sha, filesize($source),
-                count_tables($source), next_case_number($case['mode'] ?? 'solo'),
-            ],
-        );
-        $id = (int) db()->lastInsertId();
+        if ($existing === null) {
+            $columns += [
+                'slug'       => $case['slug'],
+                'status'     => 'published',
+                'sort_order' => $case['number'] ?? next_case_number($mode),
+            ];
+        } elseif (isset($case['number'])) {
+            $columns['sort_order'] = $case['number'];
+        }
+        // Column names come from the array above, never from the file.
+        $assignments = implode(', ', array_map(static fn (string $name): string => "$name = ?", array_keys($columns)));
+        if ($existing === null) {
+            query("INSERT INTO cases SET verified_at = NOW(), $assignments", array_values($columns));
+            $id = (int) db()->lastInsertId();
+        } else {
+            $id = (int) $existing['id'];
+            query("UPDATE cases SET verified_at = NOW(), $assignments WHERE id = ?", [...array_values($columns), $id]);
+            foreach (['case_answers', 'case_hints', 'case_steps'] as $table) {
+                query("DELETE FROM $table WHERE case_id = ?", [$id]);
+            }
+            if ($existing['file_key'] !== $key) {
+                delete_case_file($existing['file_key']);
+            }
+        }
         foreach ($case['answers'] as $answer) {
             query(
                 'INSERT INTO case_answers (case_id, answer, normalized) VALUES (?, ?, ?)',
-                [$id, $answer, normalize_answer($case['answerType'], $answer)],
+                [$id, $answer, normalize_answer($case['answerType'], (string) $answer)],
             );
         }
         foreach ($case['hints'] as $index => $hint) {
             query('INSERT INTO case_hints (case_id, position, body) VALUES (?, ?, ?)', [$id, $index + 1, $hint]);
         }
+        foreach ($case['steps'] ?? [] as $index => $step) {
+            query(
+                'INSERT INTO case_steps (case_id, position, title, body, example, task, solution, needs, ordered)
+                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
+                [
+                    $id, $index + 1, $step['title'], $step['body'], $step['example'], $step['task'],
+                    $step['solution'], $step['needs'] ?? '', (int) ($step['ordered'] ?? false),
+                ],
+            );
+        }
     });
-    return true;
+    return $existing === null ? 'added' : 'updated';
 }
 
 /** Demo accounts for local development only: their passwords are public. */
@@ -67,7 +146,7 @@ function seed_demo_accounts(): void
         ['zakaria-mazouzi', 'player', [[1, 1, 0, 12], [3, 1, 0, 33]]],
         ['chetouane-abdelkhalek', 'player', [[1, 0, 1, 14], [2, 0, 0, 25]]],
     ];
-    $caseIds = array_column(fetch_all('SELECT sort_order, id, points FROM cases WHERE mode = \'solo\''), null, 'sort_order');
+    $caseIds = array_column(fetch_all('SELECT sort_order, id, points, chapter FROM cases WHERE mode = \'solo\''), null, 'sort_order');
 
     foreach ($accounts as [$username, $role, $solves]) {
         if (fetch_one('SELECT 1 FROM users WHERE username = ?', [$username]) !== null) {
@@ -84,7 +163,7 @@ function seed_demo_accounts(): void
                 query(
                     'INSERT INTO attempts (user_id, case_id, started_at, solved_at, hints_used, wrong_count, score)
                      VALUES (?, ?, NOW(3) - INTERVAL ? MINUTE, NOW(3), ?, ?, ?)',
-                    [$userId, $case['id'], $minutes, $hints, $wrong, case_score((int) $case['points'], $hints, $wrong)],
+                    [$userId, $case['id'], $minutes, $hints, $wrong, case_score($case, $hints, $wrong)],
                 );
             }
             refresh_user_totals($userId);
@@ -93,13 +172,25 @@ function seed_demo_accounts(): void
     echo "Demo accounts ready. Email: <username>@example.com, password: detective123\n";
 }
 
-$cases = json_decode(file_get_contents(__DIR__ . '/../database/seed/cases.json'), true, flags: JSON_THROW_ON_ERROR);
-$added = 0;
-foreach ($cases as $case) {
-    $added += (int) seed_case($case);
+$options = getopt('', ['from:', 'update', 'replace', 'demo']);
+$folder = rtrim($options['from'] ?? __DIR__ . '/../database/seed/built', '/');
+if (!is_file("$folder/cases.json")) {
+    fwrite(STDERR, "There is no cases.json in $folder. Make the cases first: php backend/bin/build-cases.php\n");
+    exit(1);
 }
-echo "Cases added: $added of " . count($cases) . ".\n";
+$cases = json_decode(file_get_contents("$folder/cases.json"), true, flags: JSON_THROW_ON_ERROR);
+if (isset($options['replace'])) {
+    echo 'Cases archived: ', retire_other_cases(array_column($cases, 'slug')), ".\n";
+}
+if (isset($options['update'])) {
+    free_changed_numbers($cases);
+}
+$results = ['added' => 0, 'updated' => 0, 'kept' => 0];
+foreach ($cases as $case) {
+    $results[seed_case($case, $folder, isset($options['update']))]++;
+}
+echo "Cases: {$results['added']} added, {$results['updated']} updated, {$results['kept']} left as they were.\n";
 
-if (in_array('--demo', $argv, true)) {
+if (isset($options['demo'])) {
     seed_demo_accounts();
 }

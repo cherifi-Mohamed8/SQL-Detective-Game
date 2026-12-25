@@ -12,7 +12,7 @@ export function clock(milliseconds) {
 export function unlockText({ lock, score, scoreNeeded }) {
   return {
     guest: "Create an account to play multiplayer.",
-    score: `Unlocks at ${scoreNeeded.toLocaleString("en")} single-player points. You have ${score.toLocaleString("en")}.`,
+    score: `Unlocks at ${scoreNeeded.toLocaleString("en")} single-player points. You have ${score.toLocaleString("en")}. The tutorial alone gives 1,000.`,
     email: "Confirm your email address to play multiplayer. The link is in your welcome email.",
   }[lock] ?? "";
 }

@@ -27,6 +27,6 @@ $result = transaction(function () use ($user, $case, $expected): array {
         'SELECT body FROM case_hints WHERE case_id = ? AND position = ?',
         [$case['id'], $attempt['hints_used']],
     );
-    return ['hint' => $hint['body'], 'attempt' => attempt_state($attempt, (int) $case['points'])];
+    return ['hint' => $hint['body'], 'attempt' => attempt_state($attempt, $case)];
 });
 send_json($result);

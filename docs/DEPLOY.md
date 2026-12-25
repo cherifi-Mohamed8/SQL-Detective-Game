@@ -27,10 +27,13 @@ them. With XAMPP, `php` is `/opt/lampp/bin/php`.
 ```bash
 export SQLDG_CONFIG=~/sql-detective-online.php
 php backend/bin/migrate.php
+php backend/bin/build-cases.php
 php backend/bin/seed.php
 ```
 
-Later cases are added on the site's admin page, so their answers never reach GitHub.
+`seed.php --update` also loads changed cases and keeps the progress of all players.
+`--replace` archives every single-player case that is not among the loaded ones. Single cases
+can be added on the site's admin page too. In both ways, the answers never reach GitHub.
 
 ## 3. Site: Render
 

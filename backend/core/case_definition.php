@@ -37,6 +37,18 @@ function parse_case_definition(array $data): array
         $errors['answerType'] = 'Choose an answer type.';
     }
 
+    // Optional: a case without a chapter stands under "More cases".
+    $case['chapter'] = text_field($data, 'chapter') ?: null;
+    if ($case['chapter'] !== null && field_of($case['chapter']) === null) {
+        $errors['chapter'] = 'Choose a chapter.';
+    }
+    foreach (['setting' => 120, 'historyNote' => 5000] as $key => $limit) {
+        $case[$key] = str_replace("\r\n", "\n", text_field($data, $key));
+        if (mb_strlen($case[$key]) > $limit) {
+            $errors[$key] = "Use $limit characters or fewer.";
+        }
+    }
+
     // Keyed by the normalized form, so duplicates disappear.
     $case['answers'] = [];
     foreach (text_list($data, 'answers') as $answer) {

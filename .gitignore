@@ -160,10 +160,15 @@ node_modules/
 .config/
 .local/
 
+# Made by backend/bin/build-cases.php
+/backend/database/seed/built/
+
 # Case answers: this repository is public
-/backend/database/seed/cases.json
-/backend/database/seed/files/a28578979764984b6534522392915541.sqlite
+/backend/database/seed/cases/
+/tests/fixtures/cases.json
+/tests/fixtures/files/a28578979764984b6534522392915541.sqlite
 /tests/api.php
 /tests/unit.php
 /tests/versus.php
 /tests/accounts.php
+/tests/cases.php

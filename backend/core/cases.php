@@ -2,6 +2,50 @@
 declare(strict_types=1);
 
 const CASE_FILE_PART_BYTES = 512 * 1024;
+const TUTORIAL = 'tutorial';
+/** What a case is about, in the order players see it. The keys name the drawings. */
+const FIELDS = [
+    TUTORIAL    => ['title' => 'Tutorial', 'about' => 'Your first week as a detective. Learn SQL while you solve.'],
+    'crime'     => ['title' => 'Modern Crime', 'about' => 'Burglars, forgers and broken alibis'],
+    'cyber'     => ['title' => 'Cybercrime', 'about' => 'Stolen logins, malware and digital traces'],
+    'money'     => ['title' => 'Money and Fraud', 'about' => 'Fake invoices and vanishing millions'],
+    'business'  => ['title' => 'Business', 'about' => 'Why did the numbers change?'],
+    'medicine'  => ['title' => 'Medicine', 'about' => 'Outbreaks, mix-ups and hospital riddles'],
+    'science'   => ['title' => 'Science', 'about' => 'Results that are too good to be true'],
+    'space'     => ['title' => 'Space', 'about' => 'Mission control has a problem'],
+    'nature'    => ['title' => 'Nature', 'about' => 'Animals, forests and those who harm them'],
+    'sports'    => ['title' => 'Sports', 'about' => 'Fixed matches and strange records'],
+    'games'     => ['title' => 'Video Games', 'about' => 'Cheaters, bots and lost loot'],
+    'culture'   => ['title' => 'Music, Film and Art', 'about' => 'Fake hits, forged paintings, spoilers'],
+    'transport' => ['title' => 'Transport', 'about' => 'Trains, planes and lost luggage'],
+    'social'    => ['title' => 'Social Media', 'about' => 'Fake accounts and viral lies'],
+    'food'      => ['title' => 'Food', 'about' => 'Secret recipes and bad oysters'],
+    'everyday'  => ['title' => 'School and Everyday Life', 'about' => 'Small mysteries close to home'],
+    'fantasy'   => ['title' => 'Fantasy and Myth', 'about' => 'Dragons, guilds and broken spells'],
+    'scifi'     => ['title' => 'Science Fiction', 'about' => 'Androids, colonies and lost ships'],
+    'horror'    => ['title' => 'Horror and the Unexplained', 'about' => 'Somebody is in the house'],
+    'whodunit'  => ['title' => 'Classic Whodunit', 'about' => 'A locked room, some guests, one liar'],
+    'comedy'    => ['title' => 'Comedy', 'about' => 'Very serious investigations of very silly crimes'],
+    'history'   => ['title' => 'History', 'about' => 'From ancient Ur to the Cold War'],
+];
+/** History is long, so it has chapters. In every other field the field is the chapter. */
+const HISTORY_CHAPTERS = [
+    'cities'     => ['title' => 'First Cities', 'years' => '2100 to 1100 BC'],
+    'empires'    => ['title' => 'Greece, Persia and Rome', 'years' => '500 BC to 250 AD'],
+    'caravans'   => ['title' => 'Caravans and Cathedrals', 'years' => '830 to 1450'],
+    'discovery'  => ['title' => 'Age of Discovery', 'years' => '1450 to 1640'],
+    'revolution' => ['title' => 'Reason and Revolution', 'years' => '1750 to 1801'],
+    'steam'      => ['title' => 'Steam and Wire', 'years' => '1834 to 1900'],
+    'turmoil'    => ['title' => 'A World in Turmoil', 'years' => '1922 to 1943'],
+    'coldwar'    => ['title' => 'Cold War', 'years' => '1955 to 1985'],
+];
+/** Cases taken off the site give their number away and move above this one. */
+const RETIRED_NUMBERS = 900;
+
+function is_tutorial(array $case): bool
+{
+    return $case['chapter'] === TUTORIAL;
+}
 
 /** Store a SQLite file in the database. Call it inside a transaction. */
 function save_case_file(string $fileKey, string $path): void
@@ -66,7 +110,7 @@ function server_account(): string
 function published_case(string $slug): array
 {
     return fetch_one(
-        "SELECT id, slug, sort_order, title, story, question, difficulty, answer_type, points, starter_query, file_sha256,
+        "SELECT id, slug, sort_order, chapter, title, setting, story, question, history_note, difficulty, answer_type, points, starter_query, file_sha256,
                 (SELECT COUNT(*) FROM case_hints h WHERE h.case_id = cases.id) AS hint_count
          FROM cases
          WHERE slug = ? AND status = 'published' AND mode = 'solo'",
@@ -81,21 +125,21 @@ function published_case(string $slug): array
 function locked_attempt(int $userId, int $caseId): array
 {
     return fetch_one(
-        'SELECT id, solved_at, hints_used, wrong_count, score
+        'SELECT id, solved_at, hints_used, wrong_count, steps_done, score
          FROM attempts WHERE user_id = ? AND case_id = ? FOR UPDATE',
         [$userId, $caseId],
     ) ?? throw new ApiError(409, 'case_not_open', 'Open the case before working on it.');
 }
 
 /** Progress as the browser sees it. "worth" is what solving would give now. */
-function attempt_state(array $attempt, int $points): array
+function attempt_state(array $attempt, array $case): array
 {
     return [
         'solved'     => $attempt['solved_at'] !== null,
         'hintsUsed'  => (int) $attempt['hints_used'],
         'wrongCount' => (int) $attempt['wrong_count'],
         'score'      => $attempt['score'] === null ? null : (int) $attempt['score'],
-        'worth'      => case_score($points, (int) $attempt['hints_used'], (int) $attempt['wrong_count']),
+        'worth'      => case_score($case, (int) $attempt['hints_used'], (int) $attempt['wrong_count']),
     ];
 }
 
@@ -105,8 +149,47 @@ function case_number(array $case): string
     return sprintf('%03d', $case['sort_order']);
 }
 
+/** The field of a chapter, or null when there is no such chapter. */
+function field_of(?string $chapter): ?string
+{
+    return isset(HISTORY_CHAPTERS[$chapter]) ? 'history' : (isset(FIELDS[$chapter]) && $chapter !== 'history' ? $chapter : null);
+}
+
+/** The fields for the browser: [{key, title, about}, ...]. */
+function field_list(): array
+{
+    return array_map(static fn (string $key, array $field): array => ['key' => $key] + $field, array_keys(FIELDS), array_values(FIELDS));
+}
+
+/** The chapters for the browser: [{key, field, title, years}, ...]. */
+function chapter_list(): array
+{
+    $list = [];
+    foreach (FIELDS as $key => $field) {
+        $chapters = $key === 'history' ? HISTORY_CHAPTERS : [$key => ['title' => $field['title'], 'years' => '']];
+        foreach ($chapters as $chapter => $texts) {
+            $list[] = ['key' => $chapter, 'field' => $key] + $texts;
+        }
+    }
+    return $list;
+}
+
+/** What a player may read only after solving: what is true, and where to go next. */
+function closing_details(array $case): array
+{
+    $next = fetch_one(
+        "SELECT slug, title FROM cases
+         WHERE mode = 'solo' AND status = 'published' AND sort_order > ? ORDER BY sort_order LIMIT 1",
+        [$case['sort_order']],
+    );
+    return ['historyNote' => $case['history_note'], 'next' => $next];
+}
+
 /** Single player and multiplayer count separately. Drafts and archived cases keep their number. */
 function next_case_number(string $mode): int
 {
-    return 1 + (int) query('SELECT MAX(sort_order) FROM cases WHERE mode = ?', [$mode])->fetchColumn();
+    return 1 + (int) query(
+        'SELECT MAX(sort_order) FROM cases WHERE mode = ? AND sort_order < ?',
+        [$mode, RETIRED_NUMBERS],
+    )->fetchColumn();
 }

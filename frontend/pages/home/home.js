@@ -16,7 +16,7 @@ try {
     row.querySelector("a").href = pageUrl("case-detail", { case: item.slug });
     row.querySelector(".case-title").textContent = item.title;
     row.querySelector(".case-summary").textContent = item.summary;
-    row.querySelector(".case-difficulty").textContent = item.difficulty;
+    row.querySelector(".case-difficulty").textContent = item.chapter === "tutorial" ? "tutorial" : item.difficulty;
     list.append(row);
   }
   status.textContent = "No cases have been published yet.";

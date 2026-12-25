@@ -31,10 +31,11 @@
   <main id="main">
     <div class="page-top">
       <div class="prop"></div>
-      <a class="back" href="../cases/cases.html">← All cases</a>
+      <a class="back" id="back" href="../cases/cases.html">← All cases</a>
       <p class="muted" id="loading" role="status">Opening the case…</p>
       <div id="case-head" hidden>
         <h1 id="title"></h1>
+        <p id="setting"></p>
         <p class="muted" id="facts"></p>
       </div>
     </div>
@@ -46,7 +47,7 @@
     <div id="case" hidden>
       <div class="view-switch" role="group" aria-label="View">
         <button type="button" data-view="brief" aria-pressed="true">Case brief</button>
-        <button type="button" data-view="evidence" aria-pressed="false">Evidence</button>
+        <button type="button" data-view="evidence" aria-pressed="false" id="evidence-switch">Evidence</button>
       </div>
 
       <div class="workspace" id="workspace" data-view="brief">
@@ -77,7 +78,14 @@
             <p id="save-progress" hidden>
               You are playing as a guest. <a id="register-link">Create an account</a> to keep this score and join the leaderboard.
             </p>
-            <a class="button" href="../cases/cases.html">Choose the next case</a>
+            <div class="closed-links">
+              <a class="button" id="next-case" hidden></a>
+              <a class="button quiet" id="all-cases" href="../cases/cases.html">All cases</a>
+            </div>
+            <section class="truth" id="truth" aria-labelledby="truth-title" hidden>
+              <h2 id="truth-title">What is true</h2>
+              <div id="truth-text"></div>
+            </section>
           </div>
 
           <div class="hints" id="hints-section">
@@ -89,6 +97,17 @@
         </section>
 
         <section class="evidence" aria-label="Evidence">
+          <div class="lesson" id="lesson" hidden>
+            <div class="lesson-head">
+              <h2 id="step-title" tabindex="-1"></h2>
+              <ol class="step-list" id="step-list" aria-label="Steps"></ol>
+            </div>
+            <div class="lesson-text" id="step-text"></div>
+            <pre class="example" id="step-example" translate="no"></pre>
+            <p class="task" id="step-task"></p>
+            <button class="button quiet to-answer" id="to-answer" type="button" hidden>Write the answer</button>
+          </div>
+
           <div class="editor panel">
             <label for="sql">SQL query</label>
             <div class="code">
@@ -104,12 +123,19 @@
             </div>
           </div>
 
+          <div class="feedback" id="feedback" hidden>
+            <p id="feedback-text" role="status"></p>
+            <button class="button" id="next-step" type="button" hidden>Next step</button>
+            <button class="button quiet" id="show-me" type="button" hidden>Show me</button>
+          </div>
+
           <ul class="suggestions panel" id="suggestions" role="listbox" aria-label="Suggestions" hidden></ul>
 
           <div class="tabs" role="tablist" aria-label="Evidence">
             <button type="button" role="tab" id="tab-tables" aria-controls="panel-tables" aria-selected="true">Tables</button>
             <button type="button" role="tab" id="tab-results" aria-controls="panel-results" aria-selected="false" tabindex="-1">Results</button>
             <button type="button" role="tab" id="tab-history" aria-controls="panel-history" aria-selected="false" tabindex="-1">History</button>
+            <button type="button" role="tab" id="tab-guide" aria-controls="panel-guide" aria-selected="false" tabindex="-1">Guide</button>
           </div>
 
           <div role="tabpanel" id="panel-tables" aria-labelledby="tab-tables">
@@ -124,6 +150,19 @@
           <div role="tabpanel" id="panel-history" aria-labelledby="tab-history" hidden>
             <p class="muted" id="history-empty">Queries you run on this case are kept here, in this browser.</p>
             <ol class="history" id="history"></ol>
+          </div>
+          <div role="tabpanel" id="panel-guide" aria-labelledby="tab-guide" hidden>
+            <p class="muted">The parts of a query always stand in this order. Leave out what you do not need.</p>
+            <dl class="guide">
+              <div><dt>SELECT</dt><dd>Which columns to show <code>SELECT name, age</code></dd></div>
+              <div><dt>FROM</dt><dd>Which table to read <code>FROM people</code></dd></div>
+              <div><dt>JOIN … ON</dt><dd>Another table, and how its rows belong together <code>JOIN jobs ON jobs.id = people.job_id</code></dd></div>
+              <div><dt>WHERE</dt><dd>Which rows to keep <code>WHERE age &gt; 30</code></dd></div>
+              <div><dt>GROUP BY</dt><dd>One row for each value <code>GROUP BY town</code></dd></div>
+              <div><dt>HAVING</dt><dd>Which groups to keep <code>HAVING COUNT(*) &gt; 5</code></dd></div>
+              <div><dt>ORDER BY</dt><dd>How to sort <code>ORDER BY age DESC</code></dd></div>
+              <div><dt>LIMIT</dt><dd>How many rows at most <code>LIMIT 10</code></dd></div>
+            </dl>
           </div>
         </section>
       </div>

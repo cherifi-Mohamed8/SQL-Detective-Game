@@ -6,10 +6,14 @@ const WRONG_COST_PERCENT = 5;
 const MINIMUM_PERCENT = 40;
 const DIFFICULTY_POINTS = ['easy' => 100, 'medium' => 200, 'hard' => 300];
 
-function case_score(int $points, int $hintsUsed, int $wrongCount): int
+/** What solving gives. $case needs "points" and "chapter": in the tutorial, help and mistakes are free. */
+function case_score(array $case, int $hintsUsed, int $wrongCount): int
 {
+    if (is_tutorial($case)) {
+        return (int) $case['points'];
+    }
     $percent = 100 - $hintsUsed * HINT_COST_PERCENT - $wrongCount * WRONG_COST_PERCENT;
-    return (int) round($points * max(MINIMUM_PERCENT, $percent) / 100);
+    return (int) round((int) $case['points'] * max(MINIMUM_PERCENT, $percent) / 100);
 }
 
 /** Rebuild the stored totals of one user. Call it inside the solving transaction. */
