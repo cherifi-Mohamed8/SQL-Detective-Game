@@ -52,10 +52,53 @@ function free_changed_numbers(array $cases): void
     }
 }
 
-/** Returns "added", "updated" or "kept". */
-function seed_case(array $case, string $folder, bool $update): string
+/**
+ * Every case that is there already, with its answers, hints and steps: [slug => row]. A few
+ * large queries, because each query to an online database takes a long time.
+ */
+function stored_cases(): array
 {
-    $existing = fetch_one('SELECT id, file_key FROM cases WHERE slug = ?', [$case['slug']]);
+    $parts = ['answers' => [], 'hints' => [], 'steps' => []];
+    foreach (fetch_all('SELECT case_id, answer FROM case_answers ORDER BY id') as $row) {
+        $parts['answers'][$row['case_id']][] = $row['answer'];
+    }
+    foreach (fetch_all('SELECT case_id, body FROM case_hints ORDER BY case_id, position') as $row) {
+        $parts['hints'][$row['case_id']][] = $row['body'];
+    }
+    foreach (fetch_all('SELECT case_id, title, body, example, task, solution, needs, ordered FROM case_steps ORDER BY case_id, position') as $row) {
+        $id = array_shift($row);
+        $parts['steps'][$id][] = array_map('strval', array_values($row));
+    }
+    $cases = [];
+    foreach (fetch_all('SELECT * FROM cases') as $case) {
+        foreach ($parts as $name => $rows) {
+            $case[$name] = $rows[$case['id']] ?? [];
+        }
+        $cases[$case['slug']] = $case;
+    }
+    return $cases;
+}
+
+/** Whether the database already has exactly these columns, answers, hints and steps. */
+function is_unchanged(array $existing, array $columns, array $case): bool
+{
+    foreach ($columns as $name => $value) {
+        if (($existing[$name] === null) !== ($value === null) || (string) $existing[$name] !== (string) $value) {
+            return false;
+        }
+    }
+    $steps = array_map(static fn (array $step): array => array_map('strval', [
+        $step['title'], $step['body'], $step['example'], $step['task'],
+        $step['solution'], $step['needs'] ?? '', (int) ($step['ordered'] ?? false),
+    ]), $case['steps'] ?? []);
+    return $existing['answers'] === array_map('strval', $case['answers'])
+        && $existing['hints'] === $case['hints']
+        && $existing['steps'] === $steps;
+}
+
+/** Returns "added", "updated" or "kept". $existing is the row of stored_cases(), or null. */
+function seed_case(array $case, ?array $existing, string $folder, bool $update): string
+{
     if ($existing !== null && !$update) {
         return 'kept';
     }
@@ -82,6 +125,12 @@ function seed_case(array $case, string $folder, bool $update): string
         'file_size'      => filesize($source),
         'table_count'    => count_tables($source),
     ];
+    if ($existing !== null && isset($case['number'])) {
+        $columns['sort_order'] = $case['number'];
+    }
+    if ($existing !== null && is_unchanged($existing, $columns, $case)) {
+        return 'kept';
+    }
 
     transaction(function () use ($existing, $case, $mode, $columns, $source, $key): void {
         if (fetch_one('SELECT 1 FROM case_files WHERE file_key = ?', [$key]) === null) {
@@ -93,8 +142,6 @@ function seed_case(array $case, string $folder, bool $update): string
                 'status'     => 'published',
                 'sort_order' => $case['number'] ?? next_case_number($mode),
             ];
-        } elseif (isset($case['number'])) {
-            $columns['sort_order'] = $case['number'];
         }
         // Column names come from the array above, never from the file.
         $assignments = implode(', ', array_map(static fn (string $name): string => "$name = ?", array_keys($columns)));
@@ -186,8 +233,9 @@ if (isset($options['update'])) {
     free_changed_numbers($cases);
 }
 $results = ['added' => 0, 'updated' => 0, 'kept' => 0];
+$stored = stored_cases();
 foreach ($cases as $case) {
-    $results[seed_case($case, $folder, isset($options['update']))]++;
+    $results[seed_case($case, $stored[$case['slug']] ?? null, $folder, isset($options['update']))]++;
 }
 echo "Cases: {$results['added']} added, {$results['updated']} updated, {$results['kept']} left as they were.\n";
 
