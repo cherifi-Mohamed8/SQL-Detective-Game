@@ -104,7 +104,8 @@ function has_new_versus_case(int $userId): bool
 /**
  * Pair a waiting player with whoever waits longest and has an unseen case in
  * common. Of two waiting matches only the newer one looks for the older, so
- * both players can never join each other at once. Returns the match joined, or null.
+ * both players can never join each other at once. Administrators test, so
+ * they may meet a case again. Returns the match joined, or null.
  */
 function find_opponent(array $user, int $ownMatchId): ?int
 {
@@ -116,10 +117,10 @@ function find_opponent(array $user, int $ownMatchId): ?int
          JOIN cases c ON c.mode = 'versus' AND c.status = 'published'
          WHERE m.status = 'waiting' AND m.kind = 'ranked' AND m.id < ?
            AND p.last_seen_at > NOW(3) - INTERVAL " . QUEUE_SEEN_SECONDS . " SECOND
-           AND " . sprintf(CASE_IS_NEW, 'u.id') . '
+           AND (? = 'admin' OR u.role = 'admin' OR " . sprintf(CASE_IS_NEW, 'u.id') . ')
          ORDER BY m.created_at, m.id, RAND()
          LIMIT 1',
-        [$ownMatchId, $user['id']],
+        [$ownMatchId, $user['role'], $user['id']],
     );
     if ($found === null) {
         return null;
@@ -177,9 +178,11 @@ function start_match(int $matchId, int $userId, int $caseId): void
         "UPDATE matches SET status = 'playing', case_id = ?,
                 starts_at = NOW(3) + INTERVAL ? SECOND,
                 ends_at = NOW(3) + INTERVAL ? SECOND,
-                rated = kind = 'ranked'
+                rated = kind = 'ranked' AND NOT EXISTS (
+                    SELECT 1 FROM match_players p JOIN users u ON u.id = p.user_id
+                    WHERE p.match_id = ? AND u.role <> 'player')
          WHERE id = ?",
-        [$caseId, MATCH_COUNTDOWN_SECONDS, MATCH_COUNTDOWN_SECONDS + MATCH_MINUTES * 60, $matchId],
+        [$caseId, MATCH_COUNTDOWN_SECONDS, MATCH_COUNTDOWN_SECONDS + MATCH_MINUTES * 60, $matchId, $matchId],
     );
     query('UPDATE match_players SET last_seen_at = NOW(3) WHERE match_id = ?', [$matchId]);
 }
