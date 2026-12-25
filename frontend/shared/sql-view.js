@@ -2,6 +2,7 @@
 // case-detail (SQL runs in the browser) and match (SQL runs on the server).
 
 import { colourSql } from "./sql-colors.js";
+import { replaceText, SuggestBox } from "./sql-suggest.js";
 
 const HISTORY_LIMIT = 30;
 // Hard to reach on a phone keyboard, so they get buttons. | marks the cursor.
@@ -36,6 +37,7 @@ export class SqlView {
   #name;
   #run;
   #reset;
+  #suggest = new SuggestBox({ editor: $("sql"), colours: $("sql-colours"), list: $("suggestions"), keys: $("keys") });
   #tabs = [...document.querySelectorAll("[role=tab]")];
 
   /**
@@ -63,6 +65,7 @@ export class SqlView {
   }
 
   showTables(tables) {
+    this.#suggest.tables = tables;
     $("tables-status").textContent = oneColumn.matches
       ? "Open a table to see its columns. Select a column to add it to your query."
       : "Select a column to add it to your query.";
@@ -129,8 +132,7 @@ export class SqlView {
 
   #insert(text) {
     const editor = $("sql");
-    editor.setRangeText(text, editor.selectionStart, editor.selectionEnd, "end");
-    this.#queryChanged();
+    replaceText(editor, editor.selectionStart, editor.selectionEnd, text);
   }
 
   /** One of KEYS. Words get the spaces they need, and | becomes the cursor. */
@@ -224,6 +226,7 @@ export class SqlView {
   }
 
   async #runQuery() {
+    this.#suggest.close();
     const sql = $("sql").value.trim();
     if (sql === "" || $("run").disabled) return;
     this.setBusy(true);
@@ -284,6 +287,7 @@ export class SqlView {
     $("sql").addEventListener("input", (event) => {
       this.#straighten(event);
       this.#queryChanged();
+      this.#suggest.update();
     });
     for (const key of KEYS) {
       const button = element("button", key.replace("|", key.startsWith("'") ? " " : ""));

@@ -9,7 +9,7 @@ writing much of the code.
 | Member | Frontend | Backend | Reviewed by |
 |---|---|---|---|
 | Achraf Ounis (@achraf-ounis) | `pages/home`, `login`, `register`, `verify`, `reset`, `privacy`, `shared/session.js` | `api/auth/*`, `core/accounts.php`, `google.php`, `mail.php`, `session.php`, `guest_merge.php`, `rate_limit.php`, `docs/mailer.gs` | Mohamed |
-| Mohamed Redha Cherifi (@cherifi-Mohamed8) | `pages/cases`, `case-detail`, `match`, `shared/sql-view.js`, `sql-colors.js`, `workers/*` | `api/cases/*`, `api/versus/state, query, answer, leave`, `core/sandbox.php`, `sandbox/run.php`, `answers.php`, `scoring.php`, `cases.php` | Zakaria |
+| Mohamed Redha Cherifi (@cherifi-Mohamed8) | `pages/cases`, `case-detail`, `match`, `shared/sql-view.js`, `sql-colors.js`, `sql-suggest.js`, `workers/*` | `api/cases/*`, `api/versus/state, query, answer, leave`, `core/sandbox.php`, `sandbox/run.php`, `answers.php`, `scoring.php`, `cases.php` | Zakaria |
 | Zakaria Mazouzi (@zakaria-mazouzi0) | `pages/versus`, `leaderboard`, `me`, `shared/api.js`, `versus.js` | `api/versus/lobby, queue, challenge, join`, `leaderboard.php`, `profile.php`, `core/versus.php`, `ranking.php`, `http.php` | Abdelkhalek |
 | Abdelkhalek Chetouane (@chetouaneabdelkhalek-source) | `pages/admin`, `shared/theme.js`, `docs/DESIGN.md`, drawings | `api/admin/*`, `bin/*`, `database/*`, `core/db.php`, `case_upload.php`, `case_definition.php`, `Dockerfile`, `deploy/*`, `render.yaml` | Achraf |
 

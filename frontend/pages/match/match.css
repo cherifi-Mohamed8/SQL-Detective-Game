@@ -616,6 +616,7 @@ main {
 }
 
 .evidence {
+  position: relative; /* the suggestions are placed in it */
   min-height: 46rem;
 }
 
@@ -773,6 +774,38 @@ main {
   color: var(--muted);
 }
 
+/* Suggestions at the cursor */
+.suggestions {
+  position: absolute;
+  z-index: 2;
+  min-width: 14rem;
+  max-width: 100%;
+  margin: 0;
+  padding: 0.25rem 0;
+  border-color: var(--line-strong);
+  box-shadow: 0 4px 12px rgb(0 0 0 / 0.15);
+  font: 400 0.9375rem/1.5 var(--mono);
+  list-style: none;
+}
+
+.suggestions li {
+  display: flex;
+  justify-content: space-between;
+  gap: 1.5rem;
+  padding: 0.1875rem 0.75rem;
+  cursor: pointer;
+}
+
+.suggestions li:hover,
+.suggestions [aria-selected="true"] {
+  background: var(--shade);
+}
+
+.suggestions span {
+  color: var(--muted);
+  font: 400 0.8125rem/1.7 var(--body);
+}
+
 /* Words and signs for touch screens */
 .keys {
   display: none;
@@ -799,6 +832,11 @@ main {
     color: var(--ink);
     font: 400 0.9375rem/1 var(--mono);
     touch-action: manipulation;
+  }
+
+  .keys .suggested {
+    border-color: var(--accent);
+    background: var(--surface);
   }
 }
 

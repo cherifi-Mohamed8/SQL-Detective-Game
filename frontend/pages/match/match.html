@@ -85,7 +85,8 @@
             <label for="sql">SQL query</label>
             <div class="code">
               <pre id="sql-colours" aria-hidden="true" translate="no"></pre>
-              <textarea id="sql" spellcheck="false" autocapitalize="none" autocomplete="off" autocorrect="off"></textarea>
+              <textarea id="sql" spellcheck="false" autocapitalize="none" autocomplete="off" autocorrect="off"
+                        aria-autocomplete="list" aria-controls="suggestions"></textarea>
             </div>
             <div class="keys" id="keys" role="group" aria-label="Add to the query"></div>
             <div class="editor-actions">
@@ -94,6 +95,8 @@
               <span class="muted small shortcut">Ctrl + Enter to run</span>
             </div>
           </div>
+
+          <ul class="suggestions panel" id="suggestions" role="listbox" aria-label="Suggestions" hidden></ul>
 
           <div class="tabs" role="tablist" aria-label="Evidence">
             <button type="button" role="tab" id="tab-tables" aria-controls="panel-tables" aria-selected="true">Tables</button>
