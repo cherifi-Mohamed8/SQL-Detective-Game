@@ -1,0 +1,7 @@
+# Only what the site needs goes online.
+*
+!frontend
+!backend
+!deploy
+backend/config.php
+backend/storage

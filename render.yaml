@@ -1,0 +1,23 @@
+# Render reads this file to create the web service. Values marked
+# "sync: false" are asked for on its website and are never stored here.
+# The Google and email settings are added there later: docs/DEPLOY.md.
+services:
+  - type: web
+    name: sql-detective
+    runtime: docker
+    plan: free
+    region: frankfurt
+    healthCheckPath: /frontend/assets/favicon.svg
+    envVars:
+      - key: SQLDG_DB_HOST
+        sync: false
+      - key: SQLDG_DB_PORT
+        value: "4000"
+      - key: SQLDG_DB_NAME
+        value: sql_detective_game
+      - key: SQLDG_DB_USER
+        sync: false
+      - key: SQLDG_DB_PASSWORD
+        sync: false
+      - key: SQLDG_CLIENT_IP_HEADER
+        value: CF-Connecting-IP
